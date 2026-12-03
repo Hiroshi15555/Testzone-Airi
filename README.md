@@ -514,3 +514,8 @@ Special thanks to all contributors for their contributions to Project AIRI ‚ù§Ô∏
     <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=moeru-ai/airi&type=Date" />
   </picture>
 </a>
+
+## Testzone-Airi
+
+Building on Project Airi, I'll be testing various things on it here and maybe adding some new features.
+Check out the original project: https://github.com/moeru-ai/airi
