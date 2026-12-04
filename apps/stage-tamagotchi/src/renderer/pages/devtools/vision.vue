@@ -5,6 +5,9 @@ import type { SourcesOptions } from 'electron'
 import { errorMessageFrom } from '@moeru/std'
 import { ProcessingMeter } from '@proj-airi/stage-ui/components'
 import { VISION_WORKLOADS } from '@proj-airi/stage-ui/composables'
+import { useProactiveVisionStore } from '@proj-airi/stage-ui/stores/character'
+import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
+import { useChatSessionStore } from '@proj-airi/stage-ui/stores/chat/session-store'
 import { useVisionActivityStore, useVisionOrchestratorStore, useVisionProcessingStore, useVisionStore } from '@proj-airi/stage-ui/stores/modules/vision'
 import { Alert, Button, FieldCheckbox, FieldCombobox, FieldRange, SelectTab } from '@proj-airi/ui'
 import { storeToRefs } from 'pinia'
@@ -30,6 +33,10 @@ const {
   processingHistoryMs,
 } = storeToRefs(visionProcessingStore)
 const { captureCount, contextUpdateCount } = storeToRefs(useVisionActivityStore())
+const proactiveVisionStore = useProactiveVisionStore()
+const { enabled: proactiveEnabled, lastDecision: proactiveDecision } = storeToRefs(proactiveVisionStore)
+const chatStore = useChatStore()
+const chatSession = useChatSessionStore()
 const {
   lastResultText,
   lastResultAt,
@@ -189,6 +196,12 @@ async function handleVisionTick() {
       capturedAt,
       publishContext: sendContextUpdates.value,
     })
+
+    if (proactiveEnabled.value) {
+      const notice = proactiveVisionStore.claim(result.text, capturedAt)
+      if (notice)
+        await chatStore.notifyConversation(chatSession.activeSessionId, notice)
+    }
 
     return { capturedAt, contextUpdates: result.contextUpdates }
   }
@@ -524,6 +537,15 @@ onBeforeUnmount(() => {
                     label="Publish to character"
                     description="Send interpreted results as context updates."
                   />
+                  <FieldCheckbox
+                    v-model="proactiveEnabled"
+                    label="Proactive reactions"
+                    description="Let the character talk about a changed screen while you are idle."
+                  />
+                </div>
+
+                <div :class="['text-xs', 'text-neutral-400']">
+                  Proactive state: {{ proactiveDecision ?? 'not checked yet' }} · idle {{ Math.round(proactiveVisionStore.idleMs / 60000) }} min · cooldown {{ Math.round(proactiveVisionStore.cooldownMs / 60000) }} min
                 </div>
               </div>
             </div>

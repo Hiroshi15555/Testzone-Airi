@@ -1,0 +1,102 @@
+import type { ProactiveDecision, VisionNotice } from '../../libs/proactive-vision'
+
+import { useLocalStorageManualReset } from '@proj-airi/stage-shared/composables'
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+import { decideProactive, describeChanged, toVisionNotice } from '../../libs/proactive-vision'
+import { useChatSessionStore } from '../chat/session-store'
+
+/** The owner counts as idle after three minutes without a message. */
+export const DEFAULT_IDLE_MS = 3 * 60 * 1000
+
+/** The watcher sends at most one notice in two minutes. */
+export const DEFAULT_COOLDOWN_MS = 2 * 60 * 1000
+
+/**
+ * Lets the character talk about a screen change without a message from the owner.
+ *
+ * The caller reports the description of the latest screen capture. When the owner
+ * is idle, the cooldown passed, and the screen changed, `claim` returns a chat
+ * notice. The caller delivers it to the chat store. The character agent decides
+ * then whether it replies or stays quiet.
+ */
+export const useProactiveVisionStore = defineStore('proactive-vision', () => {
+  const chatSession = useChatSessionStore()
+
+  const enabled = useLocalStorageManualReset('settings/proactive-vision/enabled', false)
+  const idleMs = useLocalStorageManualReset('settings/proactive-vision/idle-ms', DEFAULT_IDLE_MS)
+  const cooldownMs = useLocalStorageManualReset('settings/proactive-vision/cooldown-ms', DEFAULT_COOLDOWN_MS)
+
+  const lastProactiveAt = ref<number | null>(null)
+  const lastDecision = ref<ProactiveDecision | null>(null)
+  /** The description that produced the last notice. */
+  const lastDescription = ref('')
+
+  /** Reads when the owner wrote last in the active session. */
+  function lastOwnerMessageAt() {
+    const sessionId = chatSession.activeSessionId
+    if (!sessionId)
+      return null
+
+    const messages = chatSession.getSessionMessages(sessionId)
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index]
+      if (message.role === 'user')
+        return message.createdAt ?? null
+    }
+
+    return null
+  }
+
+  /** Decides whether the watcher can report this description now. */
+  function evaluate(description: string, nowMs = Date.now()) {
+    const decision = decideProactive({
+      enabled: enabled.value,
+      nowMs,
+      lastOwnerMessageAt: lastOwnerMessageAt(),
+      lastProactiveAt: lastProactiveAt.value,
+      idleMs: idleMs.value,
+      cooldownMs: cooldownMs.value,
+      changed: describeChanged(lastDescription.value, description),
+    })
+
+    lastDecision.value = decision
+    return decision
+  }
+
+  /**
+   * Returns the notice to deliver, or `null` when the watcher must stay quiet.
+   *
+   * A returned notice starts the cooldown and becomes the new comparison baseline.
+   */
+  function claim(description: string, nowMs = Date.now()): VisionNotice | null {
+    if (evaluate(description, nowMs) !== 'notify')
+      return null
+
+    lastProactiveAt.value = nowMs
+    lastDescription.value = description
+
+    return toVisionNotice(description)
+  }
+
+  function reset() {
+    lastProactiveAt.value = null
+    lastDescription.value = ''
+    lastDecision.value = null
+  }
+
+  return {
+    enabled,
+    idleMs,
+    cooldownMs,
+
+    lastProactiveAt,
+    lastDescription,
+    lastDecision,
+
+    evaluate,
+    claim,
+    reset,
+  }
+})
