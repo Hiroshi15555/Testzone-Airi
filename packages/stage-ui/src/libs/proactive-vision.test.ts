@@ -112,5 +112,6 @@ describe('toVisionNotice', () => {
 
     expect(notice.source).toBe(PROACTIVE_VISION_SOURCE)
     expect(notice.text).toContain('a browser menu')
+    expect(notice.text).toContain('Der Bildschirm zeigt jetzt')
   })
 })

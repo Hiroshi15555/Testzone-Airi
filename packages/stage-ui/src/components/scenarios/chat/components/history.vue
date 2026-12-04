@@ -19,6 +19,7 @@ import ChatHistoryTimeSeparator from './history-time-separator.vue'
 import ChatNoticeItem from './notice-item.vue'
 import ChatUserItem from './user-item.vue'
 
+import { PROACTIVE_VISION_SOURCE } from '../../../../libs/proactive-vision'
 import { useChatHistoryScroll } from '../composables/use-chat-history-scroll'
 import { useChatHistoryTopFade } from '../composables/use-chat-history-top-fade'
 import { useVirtualizerBottomAlignment, useVirtualizerScroll } from '../composables/use-virtualizer-scroll'
@@ -141,6 +142,14 @@ function canReplyToMessage(message: ChatHistoryItem) {
     return false
 
   return getChatHistoryItemCopyText(message).trim().length > 0
+}
+
+/**
+ * The vision watcher reports a screen change to the model only. The owner reads the
+ * reply and not the notification.
+ */
+function isHiddenNotice(message: ChatHistoryItem) {
+  return message.role === 'user' && message.notice?.source === PROACTIVE_VISION_SOURCE
 }
 const renderMessages = computed<ChatHistoryItem[]>(() => {
   if (!props.sending)
@@ -346,11 +355,13 @@ function emitToolCallRerun(
               @reply="emitReplyMessage(message)"
               @tool-call-rerun="emitToolCallRerun(message, index, $event)"
             />
-            <ChatNoticeItem
-              v-else-if="message.role === 'user' && message.notice"
-              :message="message"
-              :surface="surface"
-            />
+            <template v-else-if="message.role === 'user' && message.notice">
+              <ChatNoticeItem
+                v-if="!isHiddenNotice(message)"
+                :message="message"
+                :surface="surface"
+              />
+            </template>
             <ChatUserItem
               v-else-if="message.role === 'user'"
               :message="message"

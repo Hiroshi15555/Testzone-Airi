@@ -201,6 +201,28 @@ describe('chat history', () => {
     })
   })
 
+  // The vision watcher reports the screen to the model only, so its notice stays hidden.
+  it('hides a vision notice and keeps the reply', async () => {
+    const screen = await render(ChatHistory, {
+      props: {
+        messages: [
+          { id: 'vision-notice', role: 'user', content: 'Der Bildschirm zeigt jetzt: a browser menu.', notice: { source: 'vision:proactive' } },
+          { id: 'reply-1', role: 'assistant', content: 'Oh, ein Menu im Browser.', slices: [{ type: 'text', text: 'Oh, ein Menu im Browser.' }], tool_results: [] },
+        ],
+        style: 'height: 240px; width: 320px;',
+      },
+      global: {
+        plugins: [createEnglishI18n()],
+      },
+    })
+
+    await vi.waitFor(() => {
+      expect(screen.container.textContent).toContain('Oh, ein Menu im Browser.')
+      expect(screen.container.textContent).not.toContain('Der Bildschirm zeigt jetzt')
+    })
+    expect(screen.container.querySelector('[data-chat-message-role="user"]')).toBeNull()
+  })
+
   // The owner must see when a reply handed a task to a recipe.
   it('names the recipe that a reply used', async () => {
     const screen = await render(ChatHistory, {

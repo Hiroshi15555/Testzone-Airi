@@ -107,12 +107,13 @@ export interface VisionNotice {
 /**
  * Builds the chat notice for a changed screen.
  *
- * The text states what the screen shows. The character agent decides then whether
- * it replies or stays quiet.
+ * The text states what the screen shows and asks for a German reply. The chat hides
+ * this notice, so the owner reads only the answer. The character agent decides then
+ * whether it replies or stays quiet.
  */
 export function toVisionNotice(description: string): VisionNotice {
   return {
     source: PROACTIVE_VISION_SOURCE,
-    text: `The screen now shows: ${description}`,
+    text: `Der Bildschirm zeigt jetzt: ${description}. Antworte auf Deutsch, wenn es gerade passt.`,
   }
 }
