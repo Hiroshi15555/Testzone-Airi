@@ -144,6 +144,7 @@ chat:
     configure-description: Select a transcription provider and model in Hearing to start a voice call.
   notice:
     label: 'Background report from {name}'
+    vision-screen-changed: 'The screen now shows: {description}. Reply in English when it fits.'
   background-tasks:
     label: Background tasks
     stop: 'Stop {name}'

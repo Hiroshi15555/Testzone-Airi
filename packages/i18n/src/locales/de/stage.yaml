@@ -1,0 +1,480 @@
+background-picker:
+  title: Wähle einen Hintergrund
+  add-custom: Eigenen Hintergrund hinzufügen
+  custom: Eigener Hintergrund
+  preview: Vorschau
+  no-preview: Keine Vorschau
+  select: Wähle einen Hintergrund
+  blur: Unschärfe
+  remove: Hintergrund entfernen
+  sampling: Farben werden erfasst…
+  apply: Diesen Hintergrund verwenden
+  presets:
+    colorful-wave:
+      label: Bunte Wellen
+      description: Animierte Wellen über einem Kreuzraster
+    transparent:
+      label: Transparent
+      description: Zeigt den Hintergrund hinter der App-Ansicht
+character-switcher:
+  title: Charakter wechseln
+  manage: Charaktere verwalten
+  on-stage: '{name} · auf der Bühne'
+  empty: Noch keine Charaktere
+  failed: Charaktere konnten nicht gewechselt werden. Versuche es erneut.
+  edit: Charakter bearbeiten
+mobile-tools:
+  sign-in: Bei AIRI anmelden
+  account-description: Konto und Einstellungen
+  sound: Ton
+  character-voice: Charakterstimme
+  title: Einstellungen
+  appearance: Darstellung
+  application: Anwendung
+  more: Mehr
+  background: Hintergrund
+  settings: Einstellungen
+  about: Info
+  view: Ansicht
+  close-view: Speichern und Ansichtssteuerung schließen
+  hearing: Hören
+  menu: Menü
+  menu-unread: Menü, {count} ungelesene Benachrichtigungen
+chat:
+  audio:
+    hearing-disabled: '[Audioaufnahme: Transkription ist deaktiviert.]'
+    transcription-unavailable: '[Audioaufnahme: Transkription ist nicht verfügbar.]'
+  provider-configuration:
+    title: Chat-Anbieter ist nicht konfiguriert
+    description: Wähle vor dem Senden einer Nachricht einen Anbieter in den Einstellungen aus und prüfe ihn.
+    action: Anbieter-Einstellungen öffnen
+    sign-in-title: Melde dich an, um zu chatten
+    sign-in-description: Melde dich an, um den offiziellen AIRI-Anbieter zu nutzen, oder richte in den Einstellungen deinen eigenen Anbieter ein.
+    sign-in-description-official-only: Melde dich an, um den offiziellen AIRI-Anbieter zu nutzen.
+    sign-in-action: Anmelden
+  archived-session:
+    description: Dieser Chat ist archiviert. Stelle ihn wieder her, um fortzufahren.
+    restore: Wiederherstellen
+    restore-failed: Der Chat konnte nicht wiederhergestellt werden
+  voice-message:
+    recording: Aufnahme läuft
+    starting: Mikrofon wird gestartet
+    preview: Aufgenommene Sprachnachricht
+    transcribing: Transkription läuft…
+    position: Wiedergabeposition
+    no-speech: Es wurde keine Sprache erkannt, daher wurde die Sprachnachricht nicht gesendet.
+  voice-composer:
+    unavailable: Das Mikrofon ist nicht verfügbar. Prüfe, ob es unter Hören eingeschaltet ist.
+    audio: Sprachnachricht
+    transcription: Diktat
+    walkie: Walkie-Talkie
+    mode-hint: Halte gedrückt oder klicke mit der rechten Maustaste, um die Spracheingabe zu wählen
+    hold-to-talk: Zum Sprechen halten
+    release-to-send: Loslassen zum Senden
+    release-to-insert: Loslassen, um den Text einzufügen
+    release-to-cancel: Loslassen zum Abbrechen
+    keyboard: Tastatur verwenden
+    listening: Hört zu…
+    processing: Wird abgeschlossen…
+    cancel: Abbrechen
+    discard: Sprachnachricht verwerfen
+    failed: Spracheingabe fehlgeschlagen
+    configure-title: Hören einrichten
+    configure-description: Wähle unter Hören einen Transkriptionsanbieter und ein Modell aus, um das Diktat zu nutzen.
+    configure-action: Hören öffnen
+    mode: Spracheingabe
+    auto-send: Senden, wenn die Aufnahme stoppt
+    input-device: Mikrofon
+    system-default: Systemstandard
+    listen: Durchgehend zuhören
+    push-to-talk: Push-to-Talk
+    push-to-talk-unavailable: Dieses Gerät hat keine Push-to-Talk-Taste, daher hört AIRI nicht zu. Ändere den Eingabemodus unter Hören.
+    wake-word: Auf Weckwörter hören
+    hearing-settings: Weitere Einstellungen unter Hören…
+    use-microphone: Mikrofon verwenden
+    microphone-off: Das Mikrofon ist ausgeschaltet
+    microphone-off-description: Schalte das Mikrofon ein, um aufzunehmen.
+    turn-on-microphone: Einschalten
+    options-hint: Fahre mit der Maus darüber oder klicke mit der rechten Maustaste für Optionen
+    recording: Aufnahme läuft
+    stop: Aufnahme stoppen
+    stop-send: Stoppen und senden
+    play: Aufnahme abspielen
+    pause: Pause
+  voice-preview:
+    processing: Transkription wird abgeschlossen
+    device: Audioeingabegerät
+    device-description: Wähle das Mikrofon für diese Aufnahme.
+    device-placeholder: Wähle ein Mikrofon
+    level: Eingangspegel
+    activity: Sprachaktivität
+    silence: Stille
+    speech: Sprache
+    threshold: Erkennungsschwelle
+    sensitivity: Empfindlichkeit
+    sensitivity-description: Passe die Schwelle für die Sprachanzeige an.
+    start: Aufnahme starten
+    stop: Aufnahme beenden
+    failed: Der Audiovorgang ist fehlgeschlagen.
+  voice-draft:
+    title: Sprachentwurf
+    discard: Entwurf verwerfen
+    listening: Hört zu
+    finalizing: Wird abgeschlossen…
+    sent: Gesendet
+    dismiss: Ausblenden
+    issues:
+      show: '{count} Problem anzeigen | {count} Probleme anzeigen'
+      voice: Spracheingabe
+      microphone: Mikrofon
+      wake-words: Weckwörter
+  voice-input: Spracheingabe
+  composer:
+    add: Hinzufügen
+    images: Bilder
+    call: Sprachanruf
+  call:
+    mute: Mikrofon stummschalten
+    unmute: Mikrofon-Stummschaltung aufheben
+    hang-up: Auflegen
+    failed: Der Sprachanruf konnte nicht gestartet werden
+    microphone-denied: AIRI kann das Mikrofon nicht verwenden.
+    microphone-off: Das Mikrofon ist ausgeschaltet. Schalte es unter Hören ein, um einen Sprachanruf zu starten.
+    busy: Beende oder verwirf zuerst die Aufnahme und starte dann den Sprachanruf.
+    configure-description: Wähle unter Hören einen Transkriptionsanbieter und ein Modell aus, um einen Sprachanruf zu starten.
+  notice:
+    label: '{name} berichtet im Hintergrund'
+    vision-screen-changed: 'Der Bildschirm zeigt jetzt: {description}. Antworte auf Deutsch, wenn es gerade passt.'
+  background-tasks:
+    label: Hintergrundaufgaben
+    stop: '{name} stoppen'
+    dismiss: '{name} ausblenden'
+    status:
+      running: Arbeitet an
+      done: Fertig
+      failed: Nicht abgeschlossen
+      interrupted: Gestoppt
+  judgment:
+    running: '{name} wird bewertet'
+    judged: '{name} wurde bewertet'
+    invalid: '{name} konnte nicht bewertet werden'
+  judgment-tool-call:
+    answer: Antworten
+    next: Danach
+    reply: Wie gewohnt antworten
+    stay-quiet: Ruhig bleiben
+    hint: 'Antworte und beachte dabei: {text}'
+    recipe-steps: 'Rezept {name} verwenden'
+    recipe-decision: '{name} bewerten'
+    recipe-background: 'An Rezept {name} übergeben'
+  recipe:
+    using: 'Rezept {name} wird verwendet'
+    loaded: 'Rezept {name} wurde verwendet'
+    started: 'An Rezept {name} übergeben'
+    pending: 'Rezept {name} wartet auf Freigabe'
+    disabled: 'Rezept {name} ist ausgeschaltet'
+    unknown: 'Rezept {name} nicht gefunden'
+    refused: 'Rezept {name} wurde nicht gestartet'
+    failed: 'Rezept {name} wurde nicht gestartet'
+  recipe-tool-call:
+    task: Aufgabe
+    usable: Rezepte, die du jetzt verwenden kannst
+    pending: Dieses Rezept wartet auf deine Freigabe.
+    disabled: Dieses Rezept ist ausgeschaltet.
+    unknown: Kein Rezept hat diesen Namen.
+    refused: Das Rezept konnte nicht starten.
+  invoked-skill:
+    steps: 'Rezept {name} verwendet'
+    background: 'An Rezept {name} übergeben'
+    decision: 'Rezept {name} verwendet'
+    question: Frage
+    'yes': 'Ja'
+    'no': 'Nein'
+  home-assistant-tool-call:
+    shown: '{count} von {total} Geräten werden angezeigt'
+  web-search-tool-call:
+    results: 'Ergebnisse für „{query}“ · {count}'
+  tool-calls:
+    running-one: '{name} wird verwendet'
+    failed-one: '{name} wurde nicht abgeschlossen'
+    combo-running: 'Combo ×{count}'
+    combo: '{count}-Treffer-Combo'
+    combo-failed: '{count}-Treffer-Combo, {failed} verfehlt'
+    arguments: Argumente
+    result: Ergebnis
+    copy: Rohdaten kopieren
+    copied: Kopiert
+    raw: Rohdaten
+    other: Andere Daten
+    widget: Widget
+    rerun: Erneut ausführen
+    card-making: Karte für dieses Tool wird erstellt…
+    card-remaking: Neue Karte wird erstellt…
+    card-regenerate: Neue Karte erstellen
+    card-failed: Für dieses Tool konnte keine Karte erstellt werden
+    card-retry: Erneut versuchen
+    state:
+      executing: Läuft
+      done: Fertig
+      error: Fehlgeschlagen
+  reply-card:
+    drawing: Karte wird gezeichnet…
+    raw: Rohdaten
+    card: Karte
+  error-details:
+    show: Details anzeigen
+    hide: Details ausblenden
+  images:
+    empty: Teile einen Gedanken oder ein Bild.
+    use-vision: Vision-Modell für Chat-Bilder verwenden
+    use-vision-description: Wähle unten einen Anbieter und ein Modell. Es liest angehängte Bilder, bevor dein Chat-Modell antwortet. Ohne Vision-Modell gehen Bilder direkt an das Chat-Modell.
+    attach: 'Bilder anhängen'
+    remove: '{name} entfernen'
+    unsupported: 'Verwende PNG-, JPEG-, WebP- oder GIF-Bilder.'
+    too-large: 'Jedes Bild darf höchstens 3 MB groß sein.'
+    too-many: 'Hänge höchstens {count} Bilder gleichzeitig an.'
+    total-too-large: 'Alle angehängten Bilder zusammen dürfen höchstens 3 MB groß sein.'
+    read-failed: 'Dieses Bild konnte nicht gelesen werden. Versuche es erneut.'
+    no-description: 'Das Vision-Modell hat keine Bildbeschreibung zurückgegeben. Prüfe Einstellungen → Module → Vision und versuche es erneut.'
+    reading: 'Bilder werden gelesen…'
+    description: 'Bildanhang'
+  actions:
+    reply: Antworten
+    retry: Erneut versuchen
+    send: Nachricht senden
+    stop: Antwort stoppen
+  message:
+    character-name:
+      airi: AIRI
+      core-system: Kernsystem
+      you: Du
+  reply:
+    cancel: Antwort abbrechen
+    message: Nachricht
+    replying-to: Antwort an {name}
+  reasoning: Gedankengang
+  swipe-demo:
+    show-label: Beschriftungen anzeigen
+    delete: Löschen
+    archive: Archivieren
+    pin: Anheften
+    actions: Aktionen anzeigen
+    row: 'Chat {n}'
+  sessions:
+    delete-short: Löschen
+    confirm-delete-short: Löschen bestätigen
+    title: Chats
+    new: Neuer Chat
+    new-with-character: Neuer Chat mit {name}
+    current: Aktuell
+    confirm-delete: Diesen Chat und seine Nachrichten löschen?
+    cancel: Abbrechen
+    empty: Noch keine Chats. Verwende oben „Neuer Chat“, um einen zu beginnen.
+    empty-character: Noch keine Chats mit {name}. Verwende die Schaltfläche oben, um den ersten zu starten.
+    new-chat-fallback: Neuer Chat
+    delete: Chat löschen
+    rename: Chat umbenennen
+    rename-short: Umbenennen
+    rename-input: Chat-Name
+    rename-placeholder: Gib einen Chat-Namen ein
+    save-rename: Chat-Namen speichern
+    cancel-rename: Umbenennen abbrechen
+    select: Chats auswählen
+    select-all: Alle auswählen
+    clear-selection: Auswahl aufheben
+    done-selecting: Fertig
+    delete-selected: '{count} löschen'
+    confirm-delete-selected: 'Löschen von {count} bestätigen'
+    all-conversations: Alle Chats
+    last-message-you: 'Du: {text}'
+    character-settings: Charakter-Einstellungen
+    switch-place: Ansicht wechseln
+    unknown-character: Unbekannter Charakter
+    pinned: Angeheftet
+    archived: Archiviert
+    more-actions: Weitere Aktionen
+    pin: Anheften
+    unpin: Lösen
+    archive: Archivieren
+    unarchive: Wiederherstellen
+    selected: '{count} ausgewählt'
+    empty-archive: Keine archivierten Chats. Archivierte Chats bleiben hier.
+    search: Chats durchsuchen
+    search-close: Suche schließen
+    search-clear: Suche leeren
+    search-empty: 'Kein Chat enthält „{query}“'
+    searching: Chats werden durchsucht…
+    search-failed: Einige Chats konnten nicht durchsucht werden
+    save-failed: Die Änderung konnte nicht gespeichert werden
+avatar-model-missing:
+  title: Kein Modell ausgewählt
+  unavailable-title: Dieses Modell ist auf diesem Gerät nicht vorhanden
+  description: Wähle ein Modell aus, um {name} auf der Bühne anzuzeigen.
+  select: Modell auswählen
+render-error:
+  title: '{renderer} konnte dieses Modell nicht rendern'
+  description: Das Modell ist ausgewählt, aber die Bühne konnte es nicht anzeigen.
+  report-description: |-
+    {renderer} konnte das ausgewählte Modell nicht rendern.
+    Modell-ID: {modelId}
+    Fehler: {error}
+startup:
+  failed: Start fehlgeschlagen
+  failed-resource: '{resource} konnte nicht geladen werden'
+  recover: Versuche es erneut. Wenn es erneut fehlschlägt, öffne die Details unten.
+  recover-model: Versuche es erneut oder fahre ohne Charakter fort. Du kannst später ein anderes Modell auswählen.
+  details: Was ist passiert?
+  close-details: Details schließen
+  retry: Erneut versuchen
+  continue-without-model: Trotzdem fortfahren
+  model-timeout: Das Charaktermodell hat zu lange zum Laden gebraucht. Prüfe deine Verbindung und versuche es erneut.
+  resources:
+    auth: Kontoeinstellungen
+    modelIndex: Modellliste
+    card: Charakter-Einstellungen
+    chat: Chat-Verlauf
+    services: App-Dienste
+    modelData: gespeicherte Modelle
+    modelSelection: Modell-Einstellungen
+    audio: Audio-Einstellungen
+    route: Seite
+    model: Charaktermodell
+message: Sag etwas...
+theme:
+  title: Design
+  system: System
+  light: Hell
+  dark: Dunkel
+  switch-to-light: Zum hellen Design wechseln
+  switch-to-dark: Zum dunklen Design wechseln
+  switch-to-system: Dem Systemdesign folgen
+send-mode:
+  title: Sende-Taste
+  enter: Enter
+  ctrl-enter: Strg + Enter
+  double-enter: Zweimal Enter
+speech-output:
+  mute: Stimme stummschalten
+  unmute: Stimme einschalten
+operations:
+  load-models: Modelle laden
+  load-models-status:
+    loading: Wird geladen
+    ready: Bereit
+select-a-audio-input: Audioeingabe auswählen
+select-a-model: Modell auswählen
+select-a-voice: Stimme auswählen
+viewers:
+  debug-menu:
+    emotions: Emotionen
+    emotions-btn:
+      angry: 😠 Wütend
+      awkward: 😳 Verlegen
+      happy: 😄 Glücklich
+      neutral: 🙂 Neutral
+      question: 🤔 Fragend
+      sad: 😫 Traurig
+      surprised: 🤯 Überrascht
+      think: 🤨 Nachdenklich
+    vrm:
+      camera: Kamera
+      model:
+        title: Modell
+profile-switcher:
+  no-profile: Kein Profil
+  no-profiles: Noch keine Profile
+  save-as-new: Als neues Profil speichern
+  new-profile-name: Charaktername
+  manage: Charaktere verwalten
+promo-banner:
+  items:
+    signin:
+      watermark: Mond
+      fallbackLabel: Mondgeschenk
+      title: 7-Tage-Anmeldung
+      eventName: Melde dich an, um Sternenstaub, Avatar-Rahmen und Startgeschenke zu erhalten.
+      date: 28.03. - 10.04.
+      reward: Bis zu 120 Sternenstaub
+      cta: Anmelden
+    build:
+      watermark: Bauen
+      fallbackLabel: Baubonus
+      title: Vorratskisten-Bonus
+      eventName: Schließe Bauaufgaben ab, um Bonus-Gutscheine und doppelte Materialien zu erhalten.
+      date: 30.03. - 12.04.
+      reward: 5 Vorratsgutscheine + Upgrade-Materialien
+      cta: Aufgaben ansehen
+    spring:
+      watermark: Frühling
+      fallbackLabel: Frühlingsziehung
+      title: Kapsel-Karneval
+      eventName: Nimm an der Frühlingsziehung teil und schalte Blasen, Glücksbringer und Themenmöbel frei.
+      date: 01.04. - 18.04.
+      reward: Erster Zug zum halben Preis + seltener Glücksbringer
+      cta: Jetzt ziehen
+    coupon:
+      watermark: Reden
+      fallbackLabel: Gutschein
+      title: Auflade-Gutschein
+      eventName: Schließe Chat-Interaktionen ab, um Gutscheine für Erweiterungen und Sprachpakete zu erhalten.
+      date: 02.04. - 20.04.
+      reward: 6 sparen bei 30 / 15 sparen bei 68
+      cta: Gutschein einlösen
+    home:
+      watermark: Zuhause
+      fallbackLabel: Raumdesign
+      title: Frühlings-Design-Update
+      eventName: Schalte Designs für Fenster, Schreibtisch und Nachttischlampe frei, um deinen Raum aufzufrischen.
+      date: 05.04. - 22.04.
+      reward: Kostenloses Design-Zieh-Los bei Anmeldung
+      cta: Design ansehen
+waiting: Warten
+websocket-status:
+  connected: Verbunden
+  disconnected: Keine Verbindung
+  open-settings: Verbindungseinstellungen öffnen
+
+status:
+  preparing: Mikrofon wird vorbereitet
+  listening: Hört zu
+  paused: Zuhören pausiert, während AIRI spricht
+  transcribing: Transkription läuft
+  hearing-error: Audio konnte nicht transkribiert werden
+  no-transcript: Erkannte Sprache erscheint hier.
+  signing-in: Schließe die Anmeldung in deinem Browser ab
+  confirming: Anmeldung wird bestätigt
+  signed-in: Angemeldet
+  sign-in-error: Anmeldung fehlgeschlagen
+  sign-in-unconfirmed: Deine Sitzung konnte nicht bestätigt werden. Bitte melde dich erneut an.
+  dismiss: Ausblenden
+  configure-hearing: Wähle in den Einstellungen einen Anbieter für Hören aus und konfiguriere ihn.
+
+model-assets:
+  retry: Erneut versuchen
+  errors:
+    network: Verbindung zu {host} konnte nicht hergestellt werden. Prüfe deine Netzwerk- oder Proxyeinstellungen.
+    server: '{host} hat einen Fehler zurückgegeben (HTTP {status}).'
+    incomplete: Der Download von {host} wurde vor dem Abschluss abgebrochen.
+    unknown: 'Der Download wurde mit einem Fehler beendet: {error}'
+
+notifications:
+  title: Benachrichtigungen
+  open: Benachrichtigungen öffnen
+  open-unread: Benachrichtigungen öffnen, {count} ungelesen
+  mark-all-read: Alle als gelesen markieren
+  empty: Noch keine Benachrichtigungen
+  loading: Benachrichtigungen werden geladen
+  back: Zurück
+  error: Benachrichtigungen konnten nicht geladen werden.
+  retry: Erneut versuchen
+  just-now: Gerade eben
+  kinds:
+    flux-granted:
+      title: Du hast {amount} Flux erhalten
+    subscription-renewed:
+      title: '{plan} verlängert'
+      body: Aktiv bis {periodEnd}.
+    subscription-payment-failed:
+      title: Zahlung für die Verlängerung fehlgeschlagen
+      body: Wir versuchen es am {retryAt} erneut. Aktualisiere deine Zahlungsmethode, um {plan} zu behalten.
+      body-no-retry: Aktualisiere deine Zahlungsmethode, um {plan} zu behalten.

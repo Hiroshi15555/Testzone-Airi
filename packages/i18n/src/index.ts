@@ -1,4 +1,5 @@
 export const all = {
+  'de': 'Deutsch',
   'en': 'English',
   'es': 'Español',
   'fr': 'Français',
@@ -12,6 +13,10 @@ export const all = {
 }
 
 export const localeRemap: Record<string, string> = {
+  'de': 'de',
+  'de-DE': 'de',
+  'de-AT': 'de',
+  'de-CH': 'de',
   'zh-CN': 'zh-Hans',
   'zh-TW': 'zh-Hant',
   'zh-HK': 'zh-Hant',

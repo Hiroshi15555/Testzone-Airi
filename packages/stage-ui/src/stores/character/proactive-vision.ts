@@ -3,6 +3,7 @@ import type { ProactiveDecision, VisionNotice } from '../../libs/proactive-visio
 import { useLocalStorageManualReset } from '@proj-airi/stage-shared/composables'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { decideProactive, describeChanged, toVisionNotice } from '../../libs/proactive-vision'
 import { useChatSessionStore } from '../chat/session-store'
@@ -23,6 +24,7 @@ export const DEFAULT_COOLDOWN_MS = 2 * 60 * 1000
  */
 export const useProactiveVisionStore = defineStore('proactive-vision', () => {
   const chatSession = useChatSessionStore()
+  const { t } = useI18n()
 
   const enabled = useLocalStorageManualReset('settings/proactive-vision/enabled', false)
   const idleMs = useLocalStorageManualReset('settings/proactive-vision/idle-ms', DEFAULT_IDLE_MS)
@@ -77,7 +79,7 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     lastProactiveAt.value = nowMs
     lastDescription.value = description
 
-    return toVisionNotice(description)
+    return toVisionNotice(t('stage.chat.notice.vision-screen-changed', { description }))
   }
 
   function reset() {

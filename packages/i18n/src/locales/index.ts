@@ -1,3 +1,4 @@
+import de from './de'
 import en from './en'
 import es from './es'
 import fr from './fr'
@@ -10,6 +11,7 @@ import zhHans from './zh-Hans'
 import zhHant from './zh-Hant'
 
 export default {
+  de,
   en,
   es,
   fr,

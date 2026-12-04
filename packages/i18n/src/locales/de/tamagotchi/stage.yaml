@@ -1,0 +1,419 @@
+operations:
+  load-models: Modelle laden
+  load-models-status:
+    loading: Wird geladen
+    ready: Bereit
+'resource-island':
+  loading: Ressourcen werden vorbereitet...
+  ready: Ressourcen bereit
+  preparing: Modelldateien werden vorbereitet
+  failed: Modelldownload fehlgeschlagen
+docs:
+  theme:
+    navbar:
+      appearance:
+        title: Darstellung
+'fullscreen-island':
+  settings: Einstellungen
+  chat: Chat
+  switch-to-dark-mode: Zum dunklen Modus wechseln
+  switch-to-system-mode: Dem Systemdesign folgen
+  switch-to-light-mode: Zum hellen Modus wechseln
+  exit: Vollbild beenden
+'fullscreen-surface':
+  resize: Ziehen, um die Größe des Panels zu ändern
+'controls-island':
+  'fade-on-hover':
+    enable: Automatisch ausblenden
+    disable: Immer anzeigen
+    title: Beim Überfahren ausblenden
+  'open-settings': Einstellungen öffnen
+  'open-chat': Chat öffnen
+  'hide-chat': Chat ausblenden
+  'refresh': Aktualisieren
+  'center-main-window': In die Bildschirmmitte verschieben
+  'open-hearing-controls': Hörsteuerung öffnen
+  'enable-microphone': Mikrofon einschalten
+  'disable-microphone': Mikrofon ausschalten
+  'drag-to-move-window': Ziehen, um das Fenster zu verschieben
+  'mute': Stummschalten
+  'unmute': Stummschaltung aufheben
+  'switch-to-light-mode': Zum hellen Modus wechseln
+  'switch-to-dark-mode': Zum dunklen Modus wechseln
+  'switch-to-system-mode': Dem Systemdesign folgen
+  'pin-on-top': Im Vordergrund anheften
+  'unpin-from-top': Vom Vordergrund lösen
+  'switch-profile': Profil wechseln
+  'close': Schließen
+  'expand': Erweitern
+  'collapse': Einklappen
+  'login': Anmelden
+  'logging-in': Anmeldung läuft...
+  'account': Konto
+  'logout': Abmelden
+  'more': Mehr
+  'character': Charakter
+  'manage-characters': Charaktere verwalten…
+  'character-voice': Charakterstimme
+  'microphone-settings': Mikrofoneinstellungen…
+  'keep-on-top': Immer im Vordergrund
+  'settings': Einstellungen…
+  'quit': AIRI beenden
+  'sign-in': Anmelden…
+
+'chat-window':
+  style:
+    title: Stil des Chatfensters
+    legacy: Klassisches Fenster
+    floating: Schwebend
+    fullscreen: Vollbild, neben dem Charakter
+    attached: Neben dem Charakter
+  move: Ziehen, um den Chat zu verschieben
+  resize-corner:
+    ne: Von der oberen rechten Ecke aus skalieren
+    nw: Von der oberen linken Ecke aus skalieren
+    se: Von der unteren rechten Ecke aus skalieren
+    sw: Von der unteren linken Ecke aus skalieren
+  danmaku: Nachrichtenstrom
+  pin: Immer im Vordergrund
+  pin-chat: Chat im Vordergrund halten
+  pin-chat-and-character: Chat und Charakter im Vordergrund halten
+  fold: Chat ausblenden
+  conversations: Chats
+  composer:
+    show: Nachrichtenfeld anzeigen
+    hide: Nachrichtenfeld ausblenden
+  computer-tools:
+    label: Computer-Tools
+    desktop-unavailable: Bildschirmaufnahme und Eingaben sind in dieser Version nicht verfügbar.
+    approval-active: Volle oder automatische Genehmigung ist für diesen Chat aktiv
+    approval-section: Genehmigung
+    approval-command: Befehl
+    approval-computer-use: Computer Use
+    approval-mode-ask: Nachfragen
+    approval-mode-auto: Automatisch
+    approval-mode-full: Voll
+    approval-command-auto-confirm: Automatische Genehmigung für Befehle in diesem Chat erlauben?
+    approval-command-auto-scope: AIRI genehmigt Shell-Befehle innerhalb von {workspace} für 30 Minuten gemäß der geschlossenen Richtlinie. Befehle außerhalb dieses Ordners, Rechteänderungen und Geheimnisse werden abgelehnt. Das aktuelle Consciousness-Modell in den Einstellungen erhält die ersten und die letzten Benutzernachrichten sowie die neuesten Tool-Namen und Argumentzusammenfassungen. AIRI entfernt vor der Prüfung bekannte Anmeldedaten-Felder und sensible Pfade. Die Prüfkarte und die Regeln können diesen Rahmen nicht erweitern.
+    approval-command-auto-allow: Automatische Genehmigung für Befehle erlauben
+    approval-command-full-confirm: Vollen Zugriff für Befehle in diesem Chat erlauben?
+    approval-command-full-scope: AIRI kann lokale Shell-Befehle mit deinen Systemrechten ausführen. Der Modus „Nachfragen“ verlangt vor jedem Befehl eine Bestätigung.
+    approval-command-full-allow: Vollen Zugriff für Befehle erlauben
+    approval-computer-use-auto-confirm: Automatische Genehmigung für Computer Use in diesem Chat erlauben?
+    approval-computer-use-auto-scope: AIRI genehmigt Änderungen in {app} für 30 Minuten gemäß der geschlossenen Richtlinie. Andere Apps, Passwortmanager, Wallets, die Zwischenablage und Geheimnisse werden abgelehnt. Das aktuelle Consciousness-Modell in den Einstellungen erhält die ersten und die letzten Benutzernachrichten sowie die neuesten Tool-Namen und Argumentzusammenfassungen. AIRI entfernt vor der Prüfung bekannte Anmeldedaten-Felder und sensible Pfade. Die Prüfkarte und die Regeln können diesen Rahmen nicht erweitern.
+    approval-computer-use-auto-allow: Automatische Genehmigung für Computer Use erlauben
+    approval-computer-use-full-confirm: Vollen Zugriff für Computer Use in diesem Chat erlauben?
+    approval-computer-use-full-scope: AIRI kann über Computer Use den Desktop, Apps und Eingaben ändern. Der Modus „Nachfragen“ verlangt vor jeder Änderung eine Bestätigung.
+    approval-computer-use-full-allow: Vollen Zugriff für Computer Use erlauben
+    computer-use-confirm: Computer Use erlauben, dieses Gerät zu ändern?
+    computer-use-scope: AIRI führt die angeforderte Desktop-, App- oder Eingabeaktion aus. Jede Änderung wird hier angezeigt, bevor sie ausgeführt wird.
+    computer-use-allow: Diese Änderung erlauben
+    approval-error: Genehmigung konnte nicht geändert werden.
+    approval-session-unavailable: Wähle einen Chat aus oder starte einen, bevor du die Genehmigung änderst.
+    approval-command-auto-unavailable: Kein Terminal-Arbeitsbereich verfügbar. Starte das AIRI-Terminal und wähle einen Arbeitsbereich aus, dann versuche es erneut.
+    approval-computer-use-auto-foreground-unavailable: Keine App im Vordergrund verfügbar. Öffne eine erlaubte App und versuche es erneut.
+    approval-computer-use-auto-foreground-denied: Diese App oder dieses Fenster kann Computer Use Auto nicht verwenden. Fokussiere eine erlaubte App und versuche es erneut.
+    cancel: Abbrechen
+  context-inspector:
+    open: Kontext anzeigen
+    close: Kontext ausblenden
+    title: Kontextauslastung
+    empty: Dieser Chat hat noch keine Modellanfrage gesendet.
+    bytes: Serialisierte Größe
+    bytes-note: Der Balken zeigt die Größe der an das Modell gesendeten Daten.
+    text: Text
+    images: Bilder
+    framing: JSON-Struktur
+    model: Modell
+    provider: Provider
+    window: Kontextfenster
+    window-value: '{count} Tokens'
+    window-full: '{percent}% voll'
+    window-over: '{percent}% des Fensters (überschritten)'
+    window-usage: '{percent}% des Kontextfensters, aus gemeldeten Eingabe-Tokens'
+    tokens: Tokens
+    reported-usage: Letzte Anfrage, vom Provider gemeldet
+    input: Eingabe
+    output: Ausgabe
+    total: Gesamt
+    usage-unavailable: Der Provider hat für diese Anfrage keine Token-Nutzung gemeldet.
+    reading-unknown: Nicht verfügbar
+    reading-delta: 'Gemeldet minus gemessen: {count} Tokens'
+    reading:
+      measured: Gemessen
+      reported: Gemeldet
+      estimated: Geschätzt
+    source:
+      provider-counted: Zählung des Providers
+      local-tokenizer: lokaler Tokenizer
+      estimated: Schätzung
+      unavailable: nicht verfügbar
+    budget: Kompaktierungsschwelle
+    expand: Inhalt anzeigen
+    collapse: Inhalt ausblenden
+    kind:
+      system-context: System und Kontext
+      conversation: Nachrichten
+      tool-call: Tool-Aufrufe
+      tool-result: Tool-Ergebnisse
+      tool-schema: Tool-Schemata
+
+  danmaku-feed:
+    title: Anzeigedauer von Nachrichten
+    hide-read: Gelesene Nachrichten ausblenden
+    hide-read-description: Nachrichten verschwinden, sobald sie gelesen sind. Gesprochene Antworten verschwinden, wenn die Sprachausgabe endet.
+    options-hint: Für Optionen darüberfahren oder rechtsklicken
+    reading-speed: Lesegeschwindigkeit
+    reading-speed-value: '{count} Zeichen/s'
+    minimum-time: Mindestdauer
+    minimum-time-value: '{count} s'
+
+widgets:
+  close: Widget schließen
+  empty:
+    title: Kein Widget aktiv
+    description: Widgets erscheinen hier, wenn ein Tool oder Plugin eines erzeugt.
+  loading: Widget wird geladen…
+  waiting: Warten auf Widget-Daten für "{id}"…
+
+inlay:
+  dismiss: Ausblenden
+
+window:
+  minimize: Minimieren
+  maximize: Maximieren
+  restore: Wiederherstellen
+  close: Schließen
+  titles:
+    about: Über AIRI
+    editor: AIRI-Editor
+
+notice:
+  'fade-on-hover':
+    title: Beim Überfahren sanft ausblenden
+    intro: Blendet den Charakter automatisch aus, wenn sich der Mauszeiger nähert. Das reduziert Ablenkungen und hält den Charakter trotzdem sichtbar.
+    opacity: Nach dem Einschalten sinkt die Deckkraft auf {value} für {targets}, wenn der Mauszeiger in der Nähe ist.
+    toggle: Du kannst es ausschalten, indem du auf {controls} zeigst und dann erneut auf das {icon} klickst.
+    controls-label: Steuerungsinsel
+    icon-label: Symbol mit durchgestrichenem Auge
+    value: '0'
+    targets: Charakter und UI
+    confirm: Verstanden
+    dont-show-again: Nicht mehr anzeigen
+    preparing: Wird vorbereitet…
+    read-more: Mehr erfahren
+    preview-title: Was ist das?
+
+about:
+  subtitle: Desktop-Version
+  current-version: Aktuelle Version
+  build-origin: "Erstellt {time} aus {branch}{'@'}{commit}"
+  common:
+    cancel: Abbrechen
+    close: Schließen
+  links:
+    title: Links
+    home: Startseite
+    documentation: Dokumentation
+    github: GitHub
+  update:
+    settings:
+      title: Update-Einstellungen
+    auto-download:
+      label: Updates automatisch herunterladen
+      description: Schalte dies aus, damit jedes Update erst heruntergeladen wird, wenn du auf Herunterladen klickst.
+    lane:
+      label: Update-Kanal
+      description: Wähle den Update-Kanal, dem du folgen möchtest
+      placeholder: Update-Kanal wählen
+    channels:
+      auto: Automatisch
+      stable: Stabil
+      alpha: Alpha
+      beta: Beta
+      canary: Canary
+      nightly: Nightly
+      dev: Dev
+    status:
+      title: App-Updates
+      up-to-date: Auf dem neuesten Stand
+      available: Update verfügbar
+      ready: Bereit zur Installation
+      manual-install-required: Version v{version} erfordert eine Neuinstallation. Lade sie herunter und installiere sie von Hand.
+      downloading: Update wird heruntergeladen...
+      download-remaining: '{duration} verbleibend · {speed}'
+      error-prefix: Fehler
+      latest: Auf dem neuesten Stand (v{version}).
+      downloaded:
+        windows: Update bereit zur stillen Installation (v{version}).
+        restart: Update bereit zur Installation beim Neustart (v{version}).
+    actions:
+      open-download-page: Downloadseite öffnen
+      download: Update herunterladen
+      download-short: Herunterladen
+      confirm-download: Download bestätigen
+      check-for-updates: Nach Updates suchen
+      checking: Wird geprüft...
+      latest-version: Neueste Version
+      disabled-dev: Updates sind in Dev deaktiviert
+      managed-by-store: Updates werden von deinem App-Store oder Paketmanager verwaltet
+      retry-check: Prüfung wiederholen
+      restart-silent: Neu starten, um still zu aktualisieren
+      restart-install: Neu starten, um das Update zu installieren
+      confirm-restart: Neustart bestätigen
+      whats-new: Was ist neu
+      view-changes: Code-Änderungen ansehen
+    dialog:
+      version-available: v{version} verfügbar
+      released-on: Veröffentlicht am {date}
+      title: Update verfügbar
+      description: Eine neue Version (v{version}) ist verfügbar.
+      no-release-notes-markdown: _Keine Versionshinweise angegeben._
+      view-on-github: Auf GitHub ansehen
+    notices:
+      admin-required:
+        title: Administratorgenehmigung erforderlich
+        description: AIRI ist in einem geschützten Windows-Ordner installiert. Bei der Installation des Updates kann Windows eine Administratorgenehmigung (UAC) anfordern.
+        path: 'Installationsordner: {path}'
+      downgrade-available:
+        title: Dieses Update ist eine ältere Version
+        description: Der gewählte Update-Kanal bietet einen älteren Build als deine aktuelle Version. Wenn du dieses Update installierst, kehrt AIRI zur älteren Version zurück.
+      downgrade-downloaded:
+        title: Ältere Version heruntergeladen
+        description: Das Paket aus dem gewählten Update-Kanal ist eine ältere Version. Beim Neustart installiert AIRI diese ältere Version.
+computer-use-tool-call:
+  help: Hilfe
+  status:
+    completed: Abgeschlossen
+    failed: Fehlgeschlagen
+  display: Anzeige
+  built-in: Integriert
+  primary: Primär
+  logical-size: Logische Größe
+  pixel-size: Pixelgröße
+  backend: Aufnahme-Backend
+  fallback: Fallback-Grund
+  file: Datei
+  window: Fenster
+  region: Bereich
+  main: Haupt
+  hidden: Ausgeblendet
+  displays: 'Ein Display | {count} Displays'
+  windows: 'Ein Fenster | {count} Fenster'
+  found: 'Gefunden: "{query}"'
+  matches: 'Ein Treffer | {count} Treffer'
+  not-found: 'Kein "{query}" gefunden'
+  clicked-text: '"{query}" angeklickt'
+  options: Optionen
+  typed: Getippt
+  pasted: Eingefügt
+  pressed: Gedrückt
+  repeat: '× {count}'
+  interval: 'alle {ms} ms'
+  hold: '{ms} ms gehalten'
+  steps: 'Ein Schritt der Reihe nach | {count} Schritte der Reihe nach'
+  focused: '"{query}" fokussiert'
+  app: App
+  process: Prozess
+  control: Steuerelement
+  title: Titel
+  value: Inhalt
+  ax-path: Barrierefreiheitspfad
+  moved: Mauszeiger bewegt zu
+  clicked: Angeklickt
+  dragged: Gezogen
+  requested: Angefordert
+  on-screen: Auf dem Bildschirm
+  start: Start
+  end: Ende
+  final: Endpunkt
+  duration: '{ms} ms'
+  normalized: Normalisierte Koordinaten
+  click-count: '× {count}'
+  relative:
+    screen: Relativ zum Bildschirm
+    window: Relativ zum Fenster
+    display: Relativ zur Anzeige
+  buttons:
+    left: Linke Taste
+    right: Rechte Taste
+    middle: Mittlere Taste
+  clicks:
+    single: Einfacher Klick
+    double: Doppelklick
+  delivery:
+    path: Übermittlung
+    verified: Wirkung bestätigt
+    not-verified: Wirkung nicht bestätigt
+    disturbance: Störung
+    mouse: Maus
+    focus: Fokus
+    clipboard: Zwischenablage
+    attempt: 'Versuch {index}'
+    attempt-succeeded: Erfolgreich
+    attempt-failed: Fehlgeschlagen
+  paths:
+    foreground_system_events: Systemereignisse im Vordergrund
+    window_targeted_keyboard: An das Fenster gesendete Tastaturereignisse
+    ax_focus: Barrierefreiheits-Fokus
+  disturbances:
+    none: Keine
+    temporary: Vorübergehend
+    foreground: In den Vordergrund geholt
+    unknown: Unbekannt
+  activated: 'Zu {app} gewechselt'
+  in-front: Jetzt im Vordergrund
+  front-is: '{app} ist im Vordergrund'
+  front-unknown: Die App im Vordergrund konnte nicht geprüft werden
+  permissions:
+    title: Systemberechtigungen
+    names:
+      screen_recording: Bildschirmaufnahme
+      screen_capture_kit: ScreenCaptureKit
+      accessibility: Bedienungshilfen
+      automation_to_system_events: Automation (System Events)
+    states:
+      granted: Erteilt
+      missing: Nicht erteilt
+      denied: Verweigert
+      unknown: Unbekannt
+  media:
+    commands:
+      play: Wiedergeben
+      pause: Pause
+      toggle: Wiedergeben oder pausieren
+      next: Nächster Titel
+      previous: Vorheriger Titel
+    verified: Bestätigt
+    not-verified: Nicht bestätigt
+    playing: Wird wiedergegeben
+    paused: Pausiert
+    nothing: Nichts wird wiedergegeben
+    liked: Mit Gefällt mir markiert
+    rate: '{rate}× Geschwindigkeit'
+computer-use-read-image-tool-call:
+  description: Beschreibung des Vision-Modells
+  failed: Das Vision-Modell konnte dieses Bild nicht lesen
+tool-call-screenshot:
+  view-full: In voller Größe ansehen
+weather-tool-call:
+  feels-like: Gefühlt wie
+  humidity: Luftfeuchtigkeit
+  wind: Wind
+  precipitation: Regenwahrscheinlichkeit
+  high: Höchstwert
+  low: Tiefstwert
+  conditions:
+    clear-day: Klar
+    clear-night: Klar
+    partly-cloudy-day: Teilweise bewölkt
+    partly-cloudy-night: Teilweise bewölkt
+    overcast: Bedeckt
+    fog: Nebel
+    drizzle: Nieselregen
+    sleet: Schneeregen
+    rain: Regen
+    extreme-rain: Starkregen
+    snow: Schnee
+    extreme-snow: Starkschnee
+    thunderstorm: Gewitter

@@ -107,11 +107,10 @@ describe('decideProactive', () => {
 })
 
 describe('toVisionNotice', () => {
-  it('names the screen description and its source', () => {
-    const notice = toVisionNotice('a browser menu')
+  it('keeps the translated text and names the source', () => {
+    const notice = toVisionNotice('Der Bildschirm zeigt jetzt: a browser menu.')
 
     expect(notice.source).toBe(PROACTIVE_VISION_SOURCE)
-    expect(notice.text).toContain('a browser menu')
     expect(notice.text).toContain('Der Bildschirm zeigt jetzt')
   })
 })

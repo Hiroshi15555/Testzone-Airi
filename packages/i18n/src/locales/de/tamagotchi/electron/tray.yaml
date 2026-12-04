@@ -1,0 +1,27 @@
+menu:
+  labels:
+    label:
+      show: Anzeigen
+      adjust_sizes: Größen anpassen
+      recommended_size: Empfohlen (450x600)
+      full_height: Volle Höhe
+      half_height: Halbe Höhe
+      full_screen: Vollbild
+      align_to: Ausrichten an
+      center: Mittig
+      top_left: Oben links
+      top_right: Oben rechts
+      bottom_left: Unten links
+      bottom_right: Unten rechts
+      settings: Einstellungen...
+      about: Über...
+      open_inlay: Inlay öffnen...
+      open_widgets: Widgets öffnen...
+      open_caption: Untertitel öffnen...
+      close_caption: Untertitel schließen...
+      caption_overlay: Untertitel-Overlay
+      follow_window: Fenster folgen
+      reset_position: Position zurücksetzen
+      devtools: DevTools
+      troubleshoot_beatsync: BeatSync-Probleme beheben...
+      quit: Beenden
