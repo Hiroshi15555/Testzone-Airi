@@ -144,7 +144,7 @@ chat:
     configure-description: Wähle unter Hören einen Transkriptionsanbieter und ein Modell aus, um einen Sprachanruf zu starten.
   notice:
     label: '{name} berichtet im Hintergrund'
-    vision-screen-changed: 'Der Bildschirm zeigt jetzt: {description}. Antworte auf Deutsch, wenn es gerade passt.'
+    vision-screen-changed: 'Der Bildschirm zeigt jetzt: {description}. Antworte auf Deutsch, auch wenn die Beschreibung englisch ist, und nur wenn es gerade passt.'
   background-tasks:
     label: Hintergrundaufgaben
     stop: '{name} stoppen'

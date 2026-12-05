@@ -1,3 +1,5 @@
+import type {} from 'pinia-plugin-synced'
+
 import type { ProactiveDecision, VisionNotice } from '../../libs/proactive-vision'
 
 import { useLocalStorageManualReset } from '@proj-airi/stage-shared/composables'
@@ -6,6 +8,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { decideProactive, describeChanged, toVisionNotice } from '../../libs/proactive-vision'
+import { useChatStore } from '../chat'
 import { useChatSessionStore } from '../chat/session-store'
 
 /** The owner counts as idle after three minutes without a message. */
@@ -18,9 +21,8 @@ export const DEFAULT_COOLDOWN_MS = 2 * 60 * 1000
  * Lets the character talk about a screen change without a message from the owner.
  *
  * The caller reports the description of the latest screen capture. When the owner
- * is idle, the cooldown passed, and the screen changed, `claim` returns a chat
- * notice. The caller delivers it to the chat store. The character agent decides
- * then whether it replies or stays quiet.
+ * is idle, the cooldown passed, and the screen changed, the store sends a notice to
+ * the chat. The character agent decides then whether it replies or stays quiet.
  */
 export const useProactiveVisionStore = defineStore('proactive-vision', () => {
   const chatSession = useChatSessionStore()
@@ -93,6 +95,22 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     lastDecision.value = null
   }
 
+  /**
+   * Reports a description and delivers the notice in the leader window.
+   *
+   * The devtools window can run the ticker, but the owner chats in the main window.
+   * A synchronized action runs in the leader, so the notice lands in the chat that
+   * the owner sees, not in a session of the devtools window.
+   */
+  async function reportScreenChange(description: string, nowMs = Date.now()) {
+    const notice = claim(description, nowMs)
+    if (!notice)
+      return lastDecision.value
+
+    await useChatStore().notifyConversation(chatSession.activeSessionId, notice)
+    return 'notify'
+  }
+
   return {
     enabled,
     idleMs,
@@ -105,6 +123,11 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
 
     evaluate,
     claim,
+    reportScreenChange,
     reset,
   }
+}, {
+  synced: {
+    actions: ['reportScreenChange'],
+  },
 })

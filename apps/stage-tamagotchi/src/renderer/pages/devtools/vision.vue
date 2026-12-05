@@ -6,8 +6,6 @@ import { errorMessageFrom } from '@moeru/std'
 import { ProcessingMeter } from '@proj-airi/stage-ui/components'
 import { VISION_WORKLOADS } from '@proj-airi/stage-ui/composables'
 import { useProactiveVisionStore } from '@proj-airi/stage-ui/stores/character'
-import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
-import { useChatSessionStore } from '@proj-airi/stage-ui/stores/chat/session-store'
 import { useVisionActivityStore, useVisionOrchestratorStore, useVisionProcessingStore, useVisionStore } from '@proj-airi/stage-ui/stores/modules/vision'
 import { Alert, Button, FieldCheckbox, FieldCombobox, FieldRange, SelectTab } from '@proj-airi/ui'
 import { useNow } from '@vueuse/core'
@@ -36,8 +34,6 @@ const {
 const { captureCount, contextUpdateCount } = storeToRefs(useVisionActivityStore())
 const proactiveVisionStore = useProactiveVisionStore()
 const { enabled: proactiveEnabled, lastDecision: proactiveDecision, lastOwnerSeenAt } = storeToRefs(proactiveVisionStore)
-const chatStore = useChatStore()
-const chatSession = useChatSessionStore()
 const now = useNow({ interval: 5000 })
 
 /** Reads how long ago the owner wrote last, so a stuck gate is visible. */
@@ -208,10 +204,8 @@ async function handleVisionTick() {
       publishContext: sendContextUpdates.value,
     })
 
-    // The claim checks the switch by itself, so the state line also updates while the watcher is off.
-    const notice = proactiveVisionStore.claim(result.text, capturedAt)
-    if (notice)
-      await chatStore.notifyConversation(chatSession.activeSessionId, notice)
+    // The action runs in the leader window, so the notice lands in the chat that the owner sees.
+    await proactiveVisionStore.reportScreenChange(result.text, capturedAt)
 
     return { capturedAt, contextUpdates: result.contextUpdates }
   }
