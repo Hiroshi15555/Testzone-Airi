@@ -1,0 +1,42 @@
+name: Build dev installer
+
+# Builds the Windows installer on a GitHub runner and uploads it as an artifact.
+# Use it when a local build does not start: a runner has a clean environment.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/setup@v2
+        with:
+          runtime: node@^26.12.1
+          cache: true
+          install: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm run build:packages
+
+      - name: Build the desktop bundle
+        run: pnpm -F @proj-airi/stage-tamagotchi run build
+
+      - name: Package the installer
+        run: pnpm -F @proj-airi/stage-tamagotchi exec electron-builder --win --publish never
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: airi-dev-windows-x64-setup
+          path: apps/stage-tamagotchi/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
