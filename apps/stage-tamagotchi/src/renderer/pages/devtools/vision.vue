@@ -10,6 +10,7 @@ import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
 import { useChatSessionStore } from '@proj-airi/stage-ui/stores/chat/session-store'
 import { useVisionActivityStore, useVisionOrchestratorStore, useVisionProcessingStore, useVisionStore } from '@proj-airi/stage-ui/stores/modules/vision'
 import { Alert, Button, FieldCheckbox, FieldCombobox, FieldRange, SelectTab } from '@proj-airi/ui'
+import { useNow } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, ref } from 'vue'
 
@@ -34,9 +35,19 @@ const {
 } = storeToRefs(visionProcessingStore)
 const { captureCount, contextUpdateCount } = storeToRefs(useVisionActivityStore())
 const proactiveVisionStore = useProactiveVisionStore()
-const { enabled: proactiveEnabled, lastDecision: proactiveDecision } = storeToRefs(proactiveVisionStore)
+const { enabled: proactiveEnabled, lastDecision: proactiveDecision, lastOwnerSeenAt } = storeToRefs(proactiveVisionStore)
 const chatStore = useChatStore()
 const chatSession = useChatSessionStore()
+const now = useNow({ interval: 5000 })
+
+/** Reads how long ago the owner wrote last, so a stuck gate is visible. */
+const ownerIdleLabel = computed(() => {
+  const at = lastOwnerSeenAt.value
+  if (at === null)
+    return 'no owner message'
+  const minutes = Math.floor((now.value.getTime() - at) / 60_000)
+  return minutes < 1 ? 'under 1 min ago' : `${minutes} min ago`
+})
 const {
   lastResultText,
   lastResultAt,
@@ -197,11 +208,10 @@ async function handleVisionTick() {
       publishContext: sendContextUpdates.value,
     })
 
-    if (proactiveEnabled.value) {
-      const notice = proactiveVisionStore.claim(result.text, capturedAt)
-      if (notice)
-        await chatStore.notifyConversation(chatSession.activeSessionId, notice)
-    }
+    // The claim checks the switch by itself, so the state line also updates while the watcher is off.
+    const notice = proactiveVisionStore.claim(result.text, capturedAt)
+    if (notice)
+      await chatStore.notifyConversation(chatSession.activeSessionId, notice)
 
     return { capturedAt, contextUpdates: result.contextUpdates }
   }
@@ -545,7 +555,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div :class="['text-xs', 'text-neutral-400']">
-                  Proactive state: {{ proactiveDecision ?? 'not checked yet' }} · idle {{ Math.round(proactiveVisionStore.idleMs / 60000) }} min · cooldown {{ Math.round(proactiveVisionStore.cooldownMs / 60000) }} min
+                  Proactive state: {{ proactiveDecision ?? 'not checked yet' }} · owner: {{ ownerIdleLabel }} · idle {{ Math.round(proactiveVisionStore.idleMs / 60000) }} min · cooldown {{ Math.round(proactiveVisionStore.cooldownMs / 60000) }} min
                 </div>
               </div>
             </div>

@@ -32,6 +32,8 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
 
   const lastProactiveAt = ref<number | null>(null)
   const lastDecision = ref<ProactiveDecision | null>(null)
+  /** When the owner wrote last. A notice is not owner speech, so it does not count. */
+  const lastOwnerSeenAt = ref<number | null>(null)
   /** The description that produced the last notice. */
   const lastDescription = ref('')
 
@@ -44,7 +46,7 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     const messages = chatSession.getSessionMessages(sessionId)
     for (let index = messages.length - 1; index >= 0; index -= 1) {
       const message = messages[index]
-      if (message.role === 'user')
+      if (message.role === 'user' && !message.notice)
         return message.createdAt ?? null
     }
 
@@ -53,10 +55,13 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
 
   /** Decides whether the watcher can report this description now. */
   function evaluate(description: string, nowMs = Date.now()) {
+    const ownerAt = lastOwnerMessageAt()
+    lastOwnerSeenAt.value = ownerAt
+
     const decision = decideProactive({
       enabled: enabled.value,
       nowMs,
-      lastOwnerMessageAt: lastOwnerMessageAt(),
+      lastOwnerMessageAt: ownerAt,
       lastProactiveAt: lastProactiveAt.value,
       idleMs: idleMs.value,
       cooldownMs: cooldownMs.value,
@@ -96,6 +101,7 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     lastProactiveAt,
     lastDescription,
     lastDecision,
+    lastOwnerSeenAt,
 
     evaluate,
     claim,
