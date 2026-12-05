@@ -1,5 +1,3 @@
-import type {} from 'pinia-plugin-synced'
-
 import type { ProactiveDecision, VisionNotice } from '../../libs/proactive-vision'
 
 import { useLocalStorageManualReset } from '@proj-airi/stage-shared/composables'
@@ -96,18 +94,46 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
   }
 
   /**
-   * Reports a description and delivers the notice in the leader window.
+   * Picks the chat that the owner reads: the owner session that changed last.
    *
-   * The devtools window can run the ticker, but the owner chats in the main window.
-   * A synchronized action runs in the leader, so the notice lands in the chat that
-   * the owner sees, not in a session of the devtools window.
+   * The devtools window runs the ticker, so its own selection can point at another
+   * chat. Session metadata is synchronized, so the newest owner session is the one
+   * the owner has open.
+   */
+  function ownerSessionId() {
+    const metas = chatSession.sessionMetas
+    let newestId: string | null = null
+    let newestAt = -1
+
+    for (const [id, meta] of Object.entries(metas)) {
+      if (meta.bindings?.length)
+        continue
+      const updatedAt = meta.updatedAt ?? 0
+      if (updatedAt > newestAt) {
+        newestAt = updatedAt
+        newestId = id
+      }
+    }
+
+    return newestId ?? chatSession.activeSessionId
+  }
+
+  /**
+   * Reports a description and delivers the notice to the owner's chat.
+   *
+   * The notice goes to the newest owner session, because the ticker runs in the
+   * devtools window and that window can select another chat.
    */
   async function reportScreenChange(description: string, nowMs = Date.now()) {
     const notice = claim(description, nowMs)
     if (!notice)
       return lastDecision.value
 
-    await useChatStore().notifyConversation(chatSession.activeSessionId, notice)
+    const sessionId = ownerSessionId()
+    if (!sessionId)
+      return lastDecision.value
+
+    await useChatStore().notifyConversation(sessionId, notice)
     return 'notify'
   }
 
@@ -123,11 +149,8 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
 
     evaluate,
     claim,
+    ownerSessionId,
     reportScreenChange,
     reset,
   }
-}, {
-  synced: {
-    actions: ['reportScreenChange'],
-  },
 })
