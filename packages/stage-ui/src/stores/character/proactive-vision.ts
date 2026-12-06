@@ -12,8 +12,11 @@ import { useChatSessionStore } from '../chat/session-store'
 /** The owner counts as idle after three minutes without a message. */
 export const DEFAULT_IDLE_MS = 3 * 60 * 1000
 
-/** The watcher sends at most one notice in two minutes. */
-export const DEFAULT_COOLDOWN_MS = 2 * 60 * 1000
+/** The watcher sends at most one notice in five minutes. */
+export const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000
+
+/** The cooldown that the first release stored. It moved to {@link DEFAULT_COOLDOWN_MS}. */
+const LEGACY_COOLDOWN_MS = 2 * 60 * 1000
 
 /**
  * Lets the character talk about a screen change without a message from the owner.
@@ -30,6 +33,10 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
   const idleMs = useLocalStorageManualReset('settings/proactive-vision/idle-ms', DEFAULT_IDLE_MS)
   const cooldownMs = useLocalStorageManualReset('settings/proactive-vision/cooldown-ms', DEFAULT_COOLDOWN_MS)
 
+  // A stored two-minute cooldown is the old default, not a choice of the owner.
+  if (cooldownMs.value === LEGACY_COOLDOWN_MS)
+    cooldownMs.value = DEFAULT_COOLDOWN_MS
+
   const lastProactiveAt = ref<number | null>(null)
   const lastDecision = ref<ProactiveDecision | null>(null)
   /** When the owner wrote last. A notice is not owner speech, so it does not count. */
@@ -37,9 +44,8 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
   /** The description that produced the last notice. */
   const lastDescription = ref('')
 
-  /** Reads when the owner wrote last in the active session. */
-  function lastOwnerMessageAt() {
-    const sessionId = chatSession.activeSessionId
+  /** Reads when the owner wrote last in one session. A notice is not owner speech. */
+  function lastOwnerMessageAt(sessionId: string | null) {
     if (!sessionId)
       return null
 
@@ -53,9 +59,14 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     return null
   }
 
-  /** Decides whether the watcher can report this description now. */
-  function evaluate(description: string, nowMs = Date.now()) {
-    const ownerAt = lastOwnerMessageAt()
+  /**
+   * Decides whether the watcher can report this description now.
+   *
+   * The idle time comes from the session that receives the notice, not from the
+   * selection of the devtools window.
+   */
+  function evaluate(description: string, nowMs = Date.now(), sessionId = ownerSessionId()) {
+    const ownerAt = lastOwnerMessageAt(sessionId)
     lastOwnerSeenAt.value = ownerAt
 
     const decision = decideProactive({
@@ -77,8 +88,8 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
    *
    * A returned notice starts the cooldown and becomes the new comparison baseline.
    */
-  function claim(description: string, nowMs = Date.now()): VisionNotice | null {
-    if (evaluate(description, nowMs) !== 'notify')
+  function claim(description: string, nowMs = Date.now(), sessionId = ownerSessionId()): VisionNotice | null {
+    if (evaluate(description, nowMs, sessionId) !== 'notify')
       return null
 
     lastProactiveAt.value = nowMs
@@ -125,12 +136,12 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
    * devtools window and that window can select another chat.
    */
   async function reportScreenChange(description: string, nowMs = Date.now()) {
-    const notice = claim(description, nowMs)
-    if (!notice)
-      return lastDecision.value
-
     const sessionId = ownerSessionId()
     if (!sessionId)
+      return lastDecision.value
+
+    const notice = claim(description, nowMs, sessionId)
+    if (!notice)
       return lastDecision.value
 
     await useChatStore().notifyConversation(sessionId, notice)
