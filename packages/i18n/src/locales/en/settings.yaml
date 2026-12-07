@@ -1408,6 +1408,16 @@ pages:
               label: Use Custom SSML
       title: Speech
     title: Modules
+    proactive:
+      title: Proactive
+      description: Let the character start a topic while you are quiet.
+      enable: Proactive messages
+      enable-description: The character can write first. The vision watcher takes over while it captures frames.
+      idle: Silence before a message
+      idle-description: How long the chat stays quiet before the character can write first.
+      cooldown: Wait between messages
+      cooldown-description: How long the character waits before it writes again without an answer.
+      note: The times are in minutes.
     vision:
       description: Image understanding and screen capture settings
       title: Vision

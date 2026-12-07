@@ -1,0 +1,12 @@
+pages:
+  modules:
+    proactive:
+      title: Proaktiv
+      description: Die Figur darf von sich aus ein Thema beginnen, während du still bist.
+      enable: Proaktive Nachrichten
+      enable-description: Die Figur darf zuerst schreiben. Solange die Vision läuft, übernimmt sie.
+      idle: Stille vor einer Nachricht
+      idle-description: Wie lange der Chat still bleibt, bevor die Figur von sich aus schreiben darf.
+      cooldown: Wartezeit zwischen Nachrichten
+      cooldown-description: Wie lange die Figur wartet, bevor sie ohne Antwort erneut schreibt.
+      note: Die Zeiten gelten in Minuten.

@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 
 import factorioIcon from '../assets/factorio-simple.png'
 
+import { useProactiveVisionStore } from '../stores/character/proactive-vision'
 import { useMemoryStore } from '../stores/memory'
 import { useArtistryStore } from '../stores/modules/artistry'
 import { useConsciousnessStore } from '../stores/modules/consciousness'
@@ -43,6 +44,7 @@ export function useModulesList() {
   const stickersStore = useStickersStore()
   const hearingStore = useHearingStore()
   const visionStore = useVisionStore()
+  const proactiveStore = useProactiveVisionStore()
   const discordStore = useDiscordStore()
   const photonStore = usePhotonStore()
   const twitterStore = useTwitterStore()
@@ -93,6 +95,15 @@ export function useModulesList() {
       icon: 'i-solar:eye-closed-bold-duotone',
       to: '/settings/modules/vision',
       configured: visionStore.configured,
+      category: 'essential',
+    },
+    {
+      id: 'proactive',
+      name: t('settings.pages.modules.proactive.title'),
+      description: t('settings.pages.modules.proactive.description'),
+      icon: 'i-solar:chat-round-dots-bold-duotone',
+      to: '/settings/modules/proactive',
+      configured: proactiveStore.enabled,
       category: 'essential',
     },
     {
