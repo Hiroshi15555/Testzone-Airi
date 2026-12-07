@@ -145,6 +145,7 @@ chat:
   notice:
     label: '{name} berichtet im Hintergrund'
     vision-screen-changed: 'Der Bildschirm zeigt jetzt: {description}. Antworte auf Deutsch, auch wenn die Beschreibung englisch ist, und nur wenn es gerade passt.'
+    proactive-idle: 'Der Nutzer ist seit einer Weile still. Sag etwas, wenn du etwas zu erzählen hast, und bleib sonst ruhig. Antworte auf Deutsch.'
   background-tasks:
     label: Hintergrundaufgaben
     stop: '{name} stoppen'

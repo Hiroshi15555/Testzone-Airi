@@ -19,7 +19,7 @@ import ChatHistoryTimeSeparator from './history-time-separator.vue'
 import ChatNoticeItem from './notice-item.vue'
 import ChatUserItem from './user-item.vue'
 
-import { PROACTIVE_VISION_SOURCE } from '../../../../libs/proactive-vision'
+import { isProactiveNoticeSource } from '../../../../libs/proactive-vision'
 import { useChatHistoryScroll } from '../composables/use-chat-history-scroll'
 import { useChatHistoryTopFade } from '../composables/use-chat-history-top-fade'
 import { useVirtualizerBottomAlignment, useVirtualizerScroll } from '../composables/use-virtualizer-scroll'
@@ -149,7 +149,7 @@ function canReplyToMessage(message: ChatHistoryItem) {
  * reply and not the notification.
  */
 function isHiddenNotice(message: ChatHistoryItem) {
-  return message.role === 'user' && message.notice?.source === PROACTIVE_VISION_SOURCE
+  return message.role === 'user' && isProactiveNoticeSource(message.notice?.source)
 }
 const renderMessages = computed<ChatHistoryItem[]>(() => {
   if (!props.sending)

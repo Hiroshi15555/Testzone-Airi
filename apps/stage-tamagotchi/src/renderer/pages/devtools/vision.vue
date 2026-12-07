@@ -205,6 +205,7 @@ async function handleVisionTick() {
     })
 
     // The action runs in the leader window, so the notice lands in the chat that the owner sees.
+    proactiveVisionStore.noteVisionActivity(capturedAt)
     await proactiveVisionStore.reportScreenChange(result.text, capturedAt)
 
     return { capturedAt, contextUpdates: result.contextUpdates }
@@ -236,6 +237,7 @@ async function startCaptureLoop() {
 
 async function stopCaptureLoop() {
   visionProcessingStore.stopTicker()
+  proactiveVisionStore.clearVisionActivity()
   stopStream()
   if (videoRef.value) {
     videoRef.value.pause()

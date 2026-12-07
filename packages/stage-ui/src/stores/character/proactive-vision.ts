@@ -5,7 +5,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { decideProactive, describeChanged, toVisionNotice } from '../../libs/proactive-vision'
+import { decideProactive, describeChanged, PROACTIVE_IDLE_SOURCE, PROACTIVE_VISION_SOURCE, toProactiveNotice } from '../../libs/proactive-vision'
 import { useChatStore } from '../chat'
 import { useChatSessionStore } from '../chat/session-store'
 
@@ -17,6 +17,12 @@ export const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000
 
 /** The cooldown that the first release stored. It moved to {@link DEFAULT_COOLDOWN_MS}. */
 const LEGACY_COOLDOWN_MS = 2 * 60 * 1000
+
+/** A screen capture younger than this keeps the vision watcher in charge. */
+const VISION_ACTIVE_WINDOW_MS = 90 * 1000
+
+/** The idle timer checks the gate this often. */
+const IDLE_TICK_MS = 60 * 1000
 
 /**
  * Lets the character talk about a screen change without a message from the owner.
@@ -41,8 +47,12 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
   const lastDecision = ref<ProactiveDecision | null>(null)
   /** When the owner wrote last. A notice is not owner speech, so it does not count. */
   const lastOwnerSeenAt = ref<number | null>(null)
+  /** When the vision watcher captured a frame last. Persisted, because the ticker runs in another window. */
+  const visionActiveAt = useLocalStorageManualReset<number | null>('settings/proactive-vision/vision-active-at', null)
   /** The description that produced the last notice. */
   const lastDescription = ref('')
+
+  let idleTimer: ReturnType<typeof setInterval> | null = null
 
   /** Reads when the owner wrote last in one session. A notice is not owner speech. */
   function lastOwnerMessageAt(sessionId: string | null) {
@@ -59,13 +69,8 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     return null
   }
 
-  /**
-   * Decides whether the watcher can report this description now.
-   *
-   * The idle time comes from the session that receives the notice, not from the
-   * selection of the devtools window.
-   */
-  function evaluate(description: string, nowMs = Date.now(), sessionId = ownerSessionId()) {
+  /** Runs the gate for one moment. */
+  function decide(nowMs: number, sessionId: string | null, changed: boolean) {
     const ownerAt = lastOwnerMessageAt(sessionId)
     lastOwnerSeenAt.value = ownerAt
 
@@ -76,11 +81,16 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
       lastProactiveAt: lastProactiveAt.value,
       idleMs: idleMs.value,
       cooldownMs: cooldownMs.value,
-      changed: describeChanged(lastDescription.value, description),
+      changed,
     })
 
     lastDecision.value = decision
     return decision
+  }
+
+  /** Decides whether the watcher can report this description now. */
+  function evaluate(description: string, nowMs = Date.now(), sessionId = ownerSessionId()) {
+    return decide(nowMs, sessionId, describeChanged(lastDescription.value, description))
   }
 
   /**
@@ -95,7 +105,71 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     lastProactiveAt.value = nowMs
     lastDescription.value = description
 
-    return toVisionNotice(t('stage.chat.notice.vision-screen-changed', { description }))
+    return toProactiveNotice(PROACTIVE_VISION_SOURCE, t('stage.chat.notice.vision-screen-changed', { description }))
+  }
+
+  /** Remembers a screen capture, so the idle timer stays quiet while vision works. */
+  function noteVisionActivity(nowMs = Date.now()) {
+    visionActiveAt.value = nowMs
+  }
+
+  /** Ends the vision ownership, for example when the ticker stops. */
+  function clearVisionActivity() {
+    visionActiveAt.value = null
+  }
+
+  /** Tells whether the vision watcher ran a capture in the last {@link VISION_ACTIVE_WINDOW_MS}. */
+  function isVisionActive(nowMs = Date.now()) {
+    return visionActiveAt.value !== null && nowMs - visionActiveAt.value < VISION_ACTIVE_WINDOW_MS
+  }
+
+  /**
+   * Asks the character for a topic while the owner is quiet.
+   *
+   * The vision watcher owns the proactive turn while it runs. Without a capture in
+   * the last {@link VISION_ACTIVE_WINDOW_MS}, the idle timer takes over, so the two
+   * triggers never talk at the same time.
+   */
+  async function reportIdle(nowMs = Date.now()) {
+    if (isVisionActive(nowMs))
+      return lastDecision.value
+
+    const sessionId = ownerSessionId()
+    if (!sessionId)
+      return lastDecision.value
+
+    if (decide(nowMs, sessionId, true) !== 'notify')
+      return lastDecision.value
+
+    lastProactiveAt.value = nowMs
+    await useChatStore().notifyConversation(
+      sessionId,
+      toProactiveNotice(PROACTIVE_IDLE_SOURCE, t('stage.chat.notice.proactive-idle')),
+    )
+
+    return 'notify'
+  }
+
+  /** Starts the timer that asks for a topic while the owner is quiet. */
+  function startIdleTicker(options: { intervalMs?: number, canRun?: () => boolean } = {}) {
+    if (idleTimer !== null)
+      return
+
+    const intervalMs = options.intervalMs ?? IDLE_TICK_MS
+    idleTimer = setInterval(() => {
+      // Only the leader delivers a notice, so a second window does not send one too.
+      if (options.canRun && !options.canRun())
+        return
+      void reportIdle()
+    }, intervalMs)
+  }
+
+  function stopIdleTicker() {
+    if (idleTimer === null)
+      return
+
+    clearInterval(idleTimer)
+    idleTimer = null
   }
 
   function reset() {
@@ -157,11 +231,19 @@ export const useProactiveVisionStore = defineStore('proactive-vision', () => {
     lastDescription,
     lastDecision,
     lastOwnerSeenAt,
+    visionActiveAt,
 
     evaluate,
     claim,
     ownerSessionId,
     reportScreenChange,
+
+    noteVisionActivity,
+    clearVisionActivity,
+    isVisionActive,
+    reportIdle,
+    startIdleTicker,
+    stopIdleTicker,
     reset,
   }
 })

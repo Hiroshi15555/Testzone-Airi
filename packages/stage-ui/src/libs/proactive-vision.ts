@@ -95,25 +95,30 @@ export function decideProactive(input: ProactiveDecisionInput): ProactiveDecisio
   return 'notify'
 }
 
-/** The source label that the chat shows on the notice. */
+/** The source label of a notice about a changed screen. */
 export const PROACTIVE_VISION_SOURCE = 'vision:proactive'
 
-/** A notice for the chat. The owner did not write it, so the chat shows it as a pill. */
+/** The source label of a notice that asks for a topic while the owner is quiet. */
+export const PROACTIVE_IDLE_SOURCE = 'idle:proactive'
+
+/** A notice for the chat. The owner did not write it, so the chat shows no message. */
 export interface VisionNotice {
   source: string
   text: string
 }
 
+/** Tells whether a notice comes from the proactive watcher. The chat hides these notices. */
+export function isProactiveNoticeSource(source: string | undefined) {
+  return source === PROACTIVE_VISION_SOURCE || source === PROACTIVE_IDLE_SOURCE
+}
+
 /**
- * Builds the chat notice for a changed screen.
+ * Builds a chat notice for the proactive watcher.
  *
  * The caller passes the translated text. The chat hides this notice, so the owner
  * reads only the answer. The character agent decides then whether it replies or
  * stays quiet.
  */
-export function toVisionNotice(text: string): VisionNotice {
-  return {
-    source: PROACTIVE_VISION_SOURCE,
-    text,
-  }
+export function toProactiveNotice(source: string, text: string): VisionNotice {
+  return { source, text }
 }

@@ -12,7 +12,7 @@ import { usePiniaSynced } from '@proj-airi/stage-ui/libs/pinia'
 import { initializeAnalytics } from '@proj-airi/stage-ui/libs/product-signals'
 import { isSherpawModelBundled, setSherpawModelAssetHost } from '@proj-airi/stage-ui/libs/providers/providers/sherpaw/model-assets'
 import { useAuthStore } from '@proj-airi/stage-ui/stores/auth'
-import { useCharacterOrchestratorStore } from '@proj-airi/stage-ui/stores/character'
+import { useCharacterOrchestratorStore, useProactiveVisionStore } from '@proj-airi/stage-ui/stores/character'
 import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
 import { useDevicePermissionsStore } from '@proj-airi/stage-ui/stores/device-permissions'
 import { usePluginHostInspectorStore } from '@proj-airi/stage-ui/stores/devtools/plugin-host-debug'
@@ -128,6 +128,7 @@ const homeAssistantStore = useTamagotchiHomeAssistantStore()
 const mcpToolsStore = useTamagotchiMcpToolsStore()
 const pluginToolsStore = useTamagotchiPluginToolsStore()
 const syncedPinia = usePiniaSynced()
+const proactiveVisionStore = useProactiveVisionStore()
 const isSpotlightWindow = initialRoutePath === '/spotlight'
 // The floating chat resizes from its own edges, which keep the edges beside the character in place.
 const isFloatingChatWindow = initialRoutePath === '/chat-floating'
@@ -422,6 +423,10 @@ onMounted(async () => {
 
   await chatStore.initialize(syncedPinia)
 
+  // The leader asks the character for a topic while the owner is quiet. The vision
+  // watcher takes over by itself while it captures frames.
+  proactiveVisionStore.startIdleTicker({ canRun: () => syncedPinia.isLeader() })
+
   await fullStageRuntime?.initialize()
   await chatWindowDisplayModels?.loadDisplayModelsFromIndexedDB()
   await chatStreamView?.initializeStreamView()
@@ -439,6 +444,7 @@ onUnmounted(() => {
   stopIOTraceHubBridge()
   stopModelAssetStatus()
   stopLeadershipListener?.()
+  proactiveVisionStore.stopIdleTicker()
   chatStore.dispose()
   fullStageRuntime?.dispose()
   void chatStreamView?.dispose()

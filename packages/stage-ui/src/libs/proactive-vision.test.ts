@@ -4,8 +4,10 @@ import {
   decideProactive,
   describeChanged,
   describeSimilarity,
+  isProactiveNoticeSource,
+  PROACTIVE_IDLE_SOURCE,
   PROACTIVE_VISION_SOURCE,
-  toVisionNotice,
+  toProactiveNotice,
   VISION_CHANGE_THRESHOLD,
 } from './proactive-vision'
 
@@ -106,11 +108,23 @@ describe('decideProactive', () => {
   })
 })
 
-describe('toVisionNotice', () => {
-  it('keeps the translated text and names the source', () => {
-    const notice = toVisionNotice('Der Bildschirm zeigt jetzt: a browser menu.')
+describe('toProactiveNotice', () => {
+  it('keeps the translated text and the given source', () => {
+    const notice = toProactiveNotice(PROACTIVE_VISION_SOURCE, 'Der Bildschirm zeigt jetzt: ein Menü.')
 
     expect(notice.source).toBe(PROACTIVE_VISION_SOURCE)
     expect(notice.text).toContain('Der Bildschirm zeigt jetzt')
+  })
+})
+
+describe('isProactiveNoticeSource', () => {
+  it('marks both proactive sources as hidden', () => {
+    expect(isProactiveNoticeSource(PROACTIVE_VISION_SOURCE)).toBe(true)
+    expect(isProactiveNoticeSource(PROACTIVE_IDLE_SOURCE)).toBe(true)
+  })
+
+  it('leaves other notices visible', () => {
+    expect(isProactiveNoticeSource('recipe:Research')).toBe(false)
+    expect(isProactiveNoticeSource(undefined)).toBe(false)
   })
 })
