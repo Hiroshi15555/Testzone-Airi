@@ -46,7 +46,9 @@ export default {
   // ID only from there, and the release store channels belong to `ai.moeru.airi`.
   productName: 'AIRI',
   directories: {
-    output: 'dist',
+    // A local build can write the installers to another drive, for example
+    // `E:\airi-builds` when the system drive is small. CI keeps the default.
+    output: env.AIRI_BUILD_OUTPUT?.trim() || 'dist',
     buildResources: 'build',
   },
   // // For self-publishing, testing, and distribution after modified the code without access to
