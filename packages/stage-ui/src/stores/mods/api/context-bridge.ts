@@ -1019,6 +1019,17 @@ export const useContextBridgeStore = defineStore('mods:api:context-bridge', () =
             return
 
           await contextChannel?.emitStream({ type: 'token-literal', literal, sessionId: context.sessionId, context: structuredClone(normalizeContextSnapshot(context)) })
+
+          // A consumer that speaks the reply starts with the first sentence, so it
+          // needs the text before the turn ends. Only a bound conversation leaves
+          // the app; other peers ignore the event.
+          const binding = (context.input?.data as { overrides?: { binding?: string } } | undefined)?.overrides?.binding
+          if (binding?.startsWith('discord:')) {
+            serverChannelStore.send({
+              type: 'output:gen-ai:chat:stream',
+              data: { sessionId: context.sessionId, binding, literal },
+            })
+          }
         }),
         chatOrchestrator.onTokenSpecial(async (special, context) => {
           if (remoteContexts.has(context))

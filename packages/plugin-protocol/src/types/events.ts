@@ -1005,6 +1005,20 @@ type OutputGenAiChatCompleteEvent = {
 } & Partial<WithInputSource<'stage-web' | 'stage-tamagotchi' | 'discord'>> & Partial<WithOutputSource<'gen-ai:chat'>>
 
 /**
+ * One text piece of a reply while the model writes it.
+ *
+ * A consumer that speaks the reply needs the text before the turn ends, so it can
+ * start with the first sentence. The binding names the conversation, for example
+ * `discord:channel:<id>:v2`. Consumers that do not own that binding ignore the
+ * event.
+ */
+type OutputGenAiChatStreamEvent = {
+  sessionId: string
+  binding: string
+  literal: string
+} & Partial<WithInputSource<'stage-web' | 'stage-tamagotchi' | 'discord'>> & Partial<WithOutputSource<'gen-ai:chat'>>
+
+/**
  * Chat messages hold `airi-asset:<id>` in place of image and audio bytes, for example in `output:gen-ai:chat:message`.
  * A module reads the bytes with `asset:get:request`.
  */
@@ -1217,6 +1231,7 @@ export const inputVoice = defineProtocolEventa<WebSocketEventInputVoice>('input:
 
 export const outputGenAiChatToolCall = defineProtocolEventa<OutputGenAiChatToolCallEvent>('output:gen-ai:chat:tool-call')
 export const outputGenAiChatMessage = defineProtocolEventa<OutputGenAiChatMessageEvent>('output:gen-ai:chat:message')
+export const outputGenAiChatStream = defineProtocolEventa<OutputGenAiChatStreamEvent>('output:gen-ai:chat:stream')
 export const outputGenAiChatComplete = defineProtocolEventa<OutputGenAiChatCompleteEvent>('output:gen-ai:chat:complete')
 
 export const assetGetRequest = defineProtocolEventa<AssetGetRequestEvent>('asset:get:request')
@@ -1407,6 +1422,7 @@ export interface ProtocolEvents<C = undefined> {
 
   'output:gen-ai:chat:tool-call': OutputGenAiChatToolCallEvent
   'output:gen-ai:chat:message': OutputGenAiChatMessageEvent
+  'output:gen-ai:chat:stream': OutputGenAiChatStreamEvent
   'output:gen-ai:chat:complete': OutputGenAiChatCompleteEvent
 
   /**
