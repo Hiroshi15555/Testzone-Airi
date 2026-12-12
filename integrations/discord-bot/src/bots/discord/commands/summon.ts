@@ -661,13 +661,25 @@ export class VoiceManager extends EventEmitter {
 
   /** Stops the running sentence and drops the queued ones. */
   stopSpeaking(channelId: string) {
+    const hadReply = this.streamedReplies.has(channelId) || this.activeAudioPlayer !== null
+
     this.speechGeneration += 1
     this.speechQueue = Promise.resolve()
     this.streamedReplies.delete(channelId)
-    this.cancelledReplies.add(channelId)
 
     if (this.activeAudioPlayer)
       this.cleanupAudioPlayer(this.activeAudioPlayer)
+
+    // Nothing was spoken, so nothing can be interrupted. Marking a reply here would
+    // mute the answer that starts next.
+    if (!hadReply)
+      return
+
+    this.cancelledReplies.add(channelId)
+
+    // A turn that never reports its end must not mute the next reply forever.
+    const timer = setTimeout(() => this.cancelledReplies.delete(channelId), 15_000)
+    timer.unref?.()
   }
 
   /** Speaks the finished sentences of a reply that the model still writes. */
