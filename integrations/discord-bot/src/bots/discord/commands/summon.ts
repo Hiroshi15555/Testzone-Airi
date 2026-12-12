@@ -688,13 +688,15 @@ export class VoiceManager extends EventEmitter {
     const streamed = this.streamedReplies.get(channelId)
     this.streamedReplies.delete(channelId)
 
-    if (!streamed) {
+    // No stream at all: the whole reply is still unsaid.
+    if (streamed === undefined) {
       void this.speak(channelId, text)
       return
     }
 
-    const rest = streamed.trim() || (text.startsWith(streamed) ? text.slice(streamed.length) : '')
-    if (rest.trim().length > 1)
+    // The stream spoke every block already. Speaking the reply again would repeat it.
+    const rest = streamed.trim()
+    if (rest.length > 1)
       void this.speak(channelId, rest)
   }
 
