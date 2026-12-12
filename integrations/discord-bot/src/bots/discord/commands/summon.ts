@@ -675,6 +675,11 @@ export class VoiceManager extends EventEmitter {
     if (!this.connections.has(channelId))
       return
 
+    // The model keeps writing after an interruption. Its remaining text stays
+    // unsaid until the next reply starts.
+    if (this.cancelledReplies.has(channelId))
+      return
+
     const pending = `${this.streamedReplies.get(channelId) ?? ''}${literal}`
     const { sentences, rest } = takeSentences(pending)
     this.streamedReplies.set(channelId, rest)
