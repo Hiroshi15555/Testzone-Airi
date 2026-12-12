@@ -573,6 +573,13 @@ export class VoiceManager extends EventEmitter {
     })
 
     audioPlayer.play(resource)
+
+    // The queue waits for the end of the audio, not only for its start. A speaker
+    // that returns at once would cut every sentence with the next one.
+    await new Promise<void>((resolve) => {
+      audioPlayer.once('idle', () => resolve())
+      audioPlayer.once('error', () => resolve())
+    })
   }
 
   /** Tells whether the bot sits in this voice channel. */
@@ -594,6 +601,28 @@ export class VoiceManager extends EventEmitter {
     if (!this.connections.has(channelId))
       return false
 
+    const generation = this.speechGeneration
+
+    // The audio loads now, so the next sentence is ready while this one plays. The
+    // order of the queue stays the order of the call.
+    const audioPromise = this.requestAudio(text)
+
+    const play = async () => {
+      const audio = await audioPromise
+      if (!audio || generation !== this.speechGeneration)
+        return
+
+      await this.playAudioStream(channelId, Readable.from(audio))
+    }
+
+    this.speechQueue = this.speechQueue.catch(() => undefined).then(play)
+    await this.speechQueue
+
+    return true
+  }
+
+  /** Loads the spoken audio of a text. It returns null when the bridge fails. */
+  private async requestAudio(text: string): Promise<Buffer | null> {
     const url = env.AIRI_TTS_URL?.trim() || 'http://127.0.0.1:5050/v1/audio/speech'
     const voice = env.AIRI_TTS_VOICE?.trim() || 'Ava'
 
@@ -606,7 +635,7 @@ export class VoiceManager extends EventEmitter {
 
       if (!response.ok) {
         this.logger.withField('status', response.status).log('TTS bridge returned no audio')
-        return false
+        return null
       }
 
       // The audio is buffered, because ffmpeg reads a plain stream more reliably
@@ -614,24 +643,15 @@ export class VoiceManager extends EventEmitter {
       const audio = Buffer.from(await response.arrayBuffer())
       if (audio.length === 0) {
         this.logger.log('TTS bridge returned an empty file')
-        return false
+        return null
       }
 
       this.logger.withField('length', text.length).withField('bytes', audio.length).log('Speaking in the voice channel')
-
-      const generation = this.speechGeneration
-      const play = () => generation === this.speechGeneration
-        ? this.playAudioStream(channelId, Readable.from(audio))
-        : undefined
-
-      this.speechQueue = this.speechQueue.catch(() => undefined).then(play)
-      await this.speechQueue
-
-      return true
+      return audio
     }
     catch (error) {
       this.logger.withError(error as Error).log('TTS request failed')
-      return false
+      return null
     }
   }
 
