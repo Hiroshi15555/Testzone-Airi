@@ -94,6 +94,8 @@ export class VoiceManager extends EventEmitter {
   private speechGeneration = 0
   /** The text of a reply that the model still writes, for each voice channel. */
   private streamedReplies: Map<string, string> = new Map()
+  /** Channels whose running reply the owner interrupted. */
+  private cancelledReplies: Set<string> = new Set()
   private client: DiscordClient
   private airiClient: AiriClient
   private streams: Map<string, Readable> = new Map()
@@ -170,8 +172,6 @@ export class VoiceManager extends EventEmitter {
       }
       if (user && !user?.user.bot) {
         this.logger.log(`User speaking: ${user.displayName}`)
-        // Talking over the answer stops it, the way a person stops when interrupted.
-        this.stopSpeaking()
         this.monitorMember(user as GuildMember, channel.id)
         this.streams.get(userId)?.emit('speakingStarted')
       }
@@ -510,6 +510,10 @@ export class VoiceManager extends EventEmitter {
       if (transcriptionText && isValidTranscription(transcriptionText)) {
         state.transcriptionText += transcriptionText
 
+        // A real sentence interrupts the running answer, the way a person stops
+        // talking. A click or a cough never reaches this point.
+        this.stopSpeaking(channelId)
+
         const discordContext = {
           channelId,
           guildId,
@@ -656,10 +660,11 @@ export class VoiceManager extends EventEmitter {
   }
 
   /** Stops the running sentence and drops the queued ones. */
-  stopSpeaking() {
+  stopSpeaking(channelId: string) {
     this.speechGeneration += 1
     this.speechQueue = Promise.resolve()
-    this.streamedReplies.clear()
+    this.streamedReplies.delete(channelId)
+    this.cancelledReplies.add(channelId)
 
     if (this.activeAudioPlayer)
       this.cleanupAudioPlayer(this.activeAudioPlayer)
@@ -685,6 +690,11 @@ export class VoiceManager extends EventEmitter {
    * stream events keeps its voice.
    */
   finishReply(channelId: string, text: string) {
+    // An interrupted reply stays unsaid. Speaking it now would repeat the answer
+    // that the owner already stopped.
+    if (this.cancelledReplies.delete(channelId))
+      return
+
     const streamed = this.streamedReplies.get(channelId)
     this.streamedReplies.delete(channelId)
 
