@@ -8,6 +8,7 @@ import { Client as ServerChannel } from '@proj-airi/server-sdk'
 import { Client, Events, GatewayIntentBits, Partials } from 'discord.js'
 
 import { handlePing, registerCommands, VoiceManager } from '../bots/discord/commands'
+import { discordChannelBinding } from '../constants/session'
 
 const log = useLogg('DiscordAdapter').useGlobalConfig()
 
@@ -155,14 +156,31 @@ export class DiscordAdapter {
       // For now, we'll just log the input
     })
 
+    // Handle text that arrives while the model still writes the reply
+    this.airiClient.onEvent('output:gen-ai:chat:stream', (event) => {
+      const data = event.data as { binding?: string, literal?: string } | undefined
+      const channelId = data?.binding?.split(':')[2]
+      if (!channelId || !data?.literal)
+        return
+
+      this.voiceManager.streamReply(channelId, data.literal)
+    })
+
     // Handle output from AIRI system (IA response)
     this.airiClient.onEvent('output:gen-ai:chat:message', async (event) => {
       try {
         const message = (event.data as { message?: { content: string } }).message
         const discordContext = (event.data)['gen-ai:chat'].input.data.discord
+        const channelId = discordContext?.channelId
 
-        if (message?.content && discordContext?.channelId) {
-          const channel = await this.discordClient.channels.fetch(discordContext.channelId)
+        if (message?.content && channelId) {
+          const channel = await this.discordClient.channels.fetch(channelId)
+
+          // A voice channel gets the answer spoken, so the reply is audible in the call.
+          // The stream already spoke the finished sentences; this speaks the rest.
+          if (this.voiceManager.hasConnection(channelId))
+            this.voiceManager.finishReply(channelId, message.content)
+
           if (channel?.isTextBased() && 'send' in channel && typeof channel.send === 'function') {
             const content = message.content
             if (content.length <= 2000) {
@@ -246,7 +264,7 @@ export class DiscordAdapter {
           : 'in Direct Message'
 
         // Channels, including threads and DMs, own independent persistent conversations.
-        const binding = `discord:channel:${message.channelId}`
+        const binding = discordChannelBinding(message.channelId)
 
         this.airiClient.send({
           type: 'input:text',

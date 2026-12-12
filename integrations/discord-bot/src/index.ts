@@ -3,6 +3,7 @@ import process, { env } from 'node:process'
 import { Format, LogLevel, setGlobalFormat, setGlobalLogLevel, useLogg } from '@guiiai/logg'
 
 import { DiscordAdapter } from './adapters/airi-adapter'
+import { WhisperLargeV3Pipeline } from './pipelines/tts'
 
 setGlobalFormat(Format.Pretty)
 setGlobalLogLevel(LogLevel.Log)
@@ -18,6 +19,9 @@ async function main() {
   })
 
   await adapter.start()
+
+  // The speech model loads now, so the first spoken sentence does not wait for it.
+  void WhisperLargeV3Pipeline.getInstance().catch(error => log.withError(error).warn('Speech model failed to load'))
 
   // Set up process shutdown hooks
   async function gracefulShutdown(signal: string) {

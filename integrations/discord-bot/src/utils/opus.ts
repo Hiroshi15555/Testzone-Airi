@@ -24,9 +24,12 @@ export class OpusDecoder extends Transform {
       }
       callback()
     }
-    catch (error) {
-      this.emit('error', error)
-      callback(error)
+    catch {
+      // NOTICE:
+      // opusscript uses a WASM heap, and a malformed or oversized frame can make
+      // it throw "memory access out of bounds". One broken frame must not end the
+      // whole voice session, so it is dropped and the next frame continues.
+      callback()
     }
   }
 

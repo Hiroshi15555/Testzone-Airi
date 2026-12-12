@@ -14,12 +14,17 @@ import { generateTranscription } from '@xsai/generate-transcription'
 
 export class WhisperLargeV3Pipeline {
   static task: PipelineType = 'automatic-speech-recognition'
-  static model = 'Xenova/whisper-medium.en'
+  /**
+   * The base model with int8 weights keeps a spoken reply short. The medium
+   * model needed about 30 seconds per sentence on a CPU, and the small model
+   * still took about 10 seconds for a long sentence.
+   */
+  static model = 'Xenova/whisper-base.en'
   static instance = null
 
   static async getInstance(progress_callback = null) {
     if (this.instance === null) {
-      this.instance = await pipeline(this.task, this.model, { progress_callback })
+      this.instance = await pipeline(this.task, this.model, { dtype: 'q8', progress_callback })
     }
 
     return this.instance
@@ -67,6 +72,29 @@ export async function transcribe(pcmBuffer: Buffer) {
   }
 
   log.withField('result', text).log('Transcription result')
+  return text
+}
+
+/**
+ * Transcribes a WAV buffer with the local Whisper model.
+ *
+ * The caller uses this when no remote transcription endpoint is configured, so a
+ * voice channel works without an API key. The model downloads on first use.
+ */
+export async function localTranscribe(wavBuffer: Buffer) {
+  const log = useLogg('Local:Transcribe').useGlobalConfig()
+
+  const transcriber = await WhisperLargeV3Pipeline.getInstance() as unknown as (audio: Float32Array | Float64Array) => Promise<Array<{ text: string }> | { text: string }>
+
+  const wav = new wavefile.WaveFile(new Uint8Array(wavBuffer))
+  wav.toBitDepth('32f')
+  wav.toSampleRate(16000)
+
+  const audioData = wav.getSamples()
+  const result = await transcriber(audioData)
+  const text = textFromResult(result)
+
+  log.withField('result', text).log('Local transcription result')
   return text
 }
 

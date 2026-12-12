@@ -1,5 +1,3 @@
-import type { Readable } from 'node:stream'
-
 import type { AudioPlayer, VoiceConnection, VoiceConnectionState } from '@discordjs/voice'
 import type { Logg } from '@guiiai/logg'
 import type { Client as AiriClient } from '@proj-airi/server-sdk'
@@ -14,7 +12,8 @@ import type {
 
 import { Buffer } from 'node:buffer'
 import { EventEmitter } from 'node:events'
-import { pipeline } from 'node:stream'
+import { env } from 'node:process'
+import { pipeline, Readable } from 'node:stream'
 
 import {
   createAudioPlayer,
@@ -29,14 +28,33 @@ import {
 import { useLogg } from '@guiiai/logg'
 
 import { DECODE_SAMPLE_RATE } from '../../../constants/audio'
-import { openaiTranscribe } from '../../../pipelines/tts'
+import { discordChannelBinding } from '../../../constants/session'
+import { localTranscribe, openaiTranscribe } from '../../../pipelines/tts'
 import { convertOpusToWav } from '../../../utils/audio'
 import { AudioMonitor } from '../../../utils/audio-monitor'
 import { OpusDecoder } from '../../../utils/opus'
+import { takeSentences } from '../../../utils/sentence'
+
+/**
+ * The monitor buffers less audio than real time, so the byte count only tells a
+ * click from a sentence. Under 0.2 seconds of 48 kHz mono PCM is a click.
+ */
+const MIN_SPEECH_BYTES = 16_000
+
+/**
+ * Short texts that Whisper writes for noise. They start a turn without saying
+ * anything, so they are dropped before the request.
+ */
+const NOISE_TRANSCRIPTS = new Set(['you', 'the', 'a', 'and', 'bye', 'thank you', 'thanks', 'hmm', 'uh', 'um', 'oh', 'so'])
 
 function isValidTranscription(text: string): boolean {
   if (!text || text.includes('[BLANK_AUDIO]'))
     return false
+
+  const cleaned = text.trim().replaceAll(/[.!?,â€¦]/g, '').toLowerCase()
+  if (cleaned.length < 2 || NOISE_TRANSCRIPTS.has(cleaned))
+    return false
+
   return true
 }
 
@@ -52,7 +70,7 @@ async function setSelfVoice(logger: Logg, me?: GuildMember | null) {
   }
 }
 
-// eliza/packages/client-discord/src/voice.ts at develop · elizaOS/eliza
+// eliza/packages/client-discord/src/voice.ts at develop Â· elizaOS/eliza
 // https://github.com/elizaOS/eliza/blob/develop/packages/client-discord/src/voice.ts
 
 export class VoiceManager extends EventEmitter {
@@ -70,6 +88,12 @@ export class VoiceManager extends EventEmitter {
   > = new Map()
 
   private activeAudioPlayer: AudioPlayer | null = null
+  /** Replies play one after another, so a new reply never cuts the running one. */
+  private speechQueue: Promise<void> = Promise.resolve()
+  /** Raised by an interruption. A reply of an older number does not play. */
+  private speechGeneration = 0
+  /** The text of a reply that the model still writes, for each voice channel. */
+  private streamedReplies: Map<string, string> = new Map()
   private client: DiscordClient
   private airiClient: AiriClient
   private streams: Map<string, Readable> = new Map()
@@ -146,6 +170,8 @@ export class VoiceManager extends EventEmitter {
       }
       if (user && !user?.user.bot) {
         this.logger.log(`User speaking: ${user.displayName}`)
+        // Talking over the answer stops it, the way a person stops when interrupted.
+        this.stopSpeaking()
         this.monitorMember(user as GuildMember, channel.id)
         this.streams.get(userId)?.emit('speakingStarted')
       }
@@ -306,10 +332,12 @@ export class VoiceManager extends EventEmitter {
     receiveStream?.on('close', streamCloseHandler)
 
     pipeline(receiveStream, opusDecoder, (err) => {
+      if (!err)
+        return
+
+      // A decode error ends this listener only. The bot keeps running and the next
+      // speech of the user starts a new monitor.
       this.logger.withError(err).error('Opus decoding pipeline error')
-      if (err.message.includes('memory access out of bounds')) {
-        throw err
-      }
     })
 
     this.logger.log(`Monitoring user: ${member.displayName}`)
@@ -463,9 +491,20 @@ export class VoiceManager extends EventEmitter {
       state.buffers.length = 0 // Clear the buffers
       state.totalLength = 0
 
+      // A cough, a click, or a single word is noise for the conversation. Each
+      // segment starts a full turn, so very short ones would queue up replies.
+      if (inputBuffer.length < MIN_SPEECH_BYTES) {
+        this.logger.withField('bytes', inputBuffer.length).log('Ignoring a short speech segment')
+        return
+      }
+
       // Convert Opus to WAV
       const wavBuffer = await convertOpusToWav(inputBuffer)
-      const result = await openaiTranscribe(wavBuffer)
+      // A configured endpoint wins. Without one the local Whisper model runs, so a
+      // voice channel needs no API key.
+      const result = env.OPENAI_STT_API_KEY?.trim()
+        ? await openaiTranscribe(wavBuffer)
+        : await localTranscribe(wavBuffer)
       const transcriptionText = result
 
       if (transcriptionText && isValidTranscription(transcriptionText)) {
@@ -485,7 +524,7 @@ export class VoiceManager extends EventEmitter {
         // A voice channel is its own scene. Without a binding, the reply joins the owner's private session.
         this.airiClient.send({
           type: 'input:text',
-          data: { text: transcriptionText, discord: discordContext, overrides: { binding: `discord:channel:${channelId}` } },
+          data: { text: transcriptionText, discord: discordContext, overrides: { binding: discordChannelBinding(channelId) } },
         })
       }
       if (state.transcriptionText.length) {
@@ -524,7 +563,9 @@ export class VoiceManager extends EventEmitter {
     })
 
     audioPlayer.on('error', error => this.logger.withError(error).log('Audio player error'))
-    audioPlayer.on('stateChange', (_oldState: any, newState: { status: string }) => {
+    audioPlayer.on('stateChange', (oldState: { status: string }, newState: { status: string }) => {
+      this.logger.withFields({ from: oldState.status, to: newState.status }).log('Audio player state')
+
       if (newState.status === 'idle') {
         const idleTime = Date.now()
         this.logger.withField('elapsed', idleTime - audioStartTime).log(`Audio playback done`)
@@ -532,6 +573,109 @@ export class VoiceManager extends EventEmitter {
     })
 
     audioPlayer.play(resource)
+  }
+
+  /** Tells whether the bot sits in this voice channel. */
+  hasConnection(channelId: string) {
+    return this.connections.has(channelId)
+  }
+
+  /**
+   * Speaks a text into a voice channel.
+   *
+   * The text goes to the local TTS bridge of this setup, so a voice reply uses the
+   * same voice as a chat reply. Without a bridge the call returns false and the
+   * caller keeps the text only.
+   *
+   * Replies queue up. A second reply waits for the first, because one player for
+   * the channel would cut the sentence that is still playing.
+   */
+  async speak(channelId: string, text: string) {
+    if (!this.connections.has(channelId))
+      return false
+
+    const url = env.AIRI_TTS_URL?.trim() || 'http://127.0.0.1:5050/v1/audio/speech'
+    const voice = env.AIRI_TTS_VOICE?.trim() || 'Ava'
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', input: text, voice }),
+      })
+
+      if (!response.ok) {
+        this.logger.withField('status', response.status).log('TTS bridge returned no audio')
+        return false
+      }
+
+      // The audio is buffered, because ffmpeg reads a plain stream more reliably
+      // than a web stream from fetch.
+      const audio = Buffer.from(await response.arrayBuffer())
+      if (audio.length === 0) {
+        this.logger.log('TTS bridge returned an empty file')
+        return false
+      }
+
+      this.logger.withField('length', text.length).withField('bytes', audio.length).log('Speaking in the voice channel')
+
+      const generation = this.speechGeneration
+      const play = () => generation === this.speechGeneration
+        ? this.playAudioStream(channelId, Readable.from(audio))
+        : undefined
+
+      this.speechQueue = this.speechQueue.catch(() => undefined).then(play)
+      await this.speechQueue
+
+      return true
+    }
+    catch (error) {
+      this.logger.withError(error as Error).log('TTS request failed')
+      return false
+    }
+  }
+
+  /** Stops the running sentence and drops the queued ones. */
+  stopSpeaking() {
+    this.speechGeneration += 1
+    this.speechQueue = Promise.resolve()
+    this.streamedReplies.clear()
+
+    if (this.activeAudioPlayer)
+      this.cleanupAudioPlayer(this.activeAudioPlayer)
+  }
+
+  /** Speaks the finished sentences of a reply that the model still writes. */
+  streamReply(channelId: string, literal: string) {
+    if (!this.connections.has(channelId))
+      return
+
+    const pending = `${this.streamedReplies.get(channelId) ?? ''}${literal}`
+    const { sentences, rest } = takeSentences(pending)
+    this.streamedReplies.set(channelId, rest)
+
+    for (const sentence of sentences)
+      void this.speak(channelId, sentence)
+  }
+
+  /**
+   * Speaks the rest of a reply when the turn ends.
+   *
+   * Without streamed text the whole reply is spoken, so a channel that gets no
+   * stream events keeps its voice.
+   */
+  finishReply(channelId: string, text: string) {
+    const streamed = this.streamedReplies.get(channelId)
+    this.streamedReplies.delete(channelId)
+
+    if (!streamed) {
+      void this.speak(channelId, text)
+      return
+    }
+
+    const rest = streamed.trim() || (text.startsWith(streamed) ? text.slice(streamed.length) : '')
+    if (rest.trim().length > 1)
+      void this.speak(channelId, rest)
   }
 
   cleanupAudioPlayer(audioPlayer: AudioPlayer) {
