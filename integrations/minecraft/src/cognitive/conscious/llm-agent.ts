@@ -2,6 +2,9 @@ import type { Message } from '@xsai/shared-chat'
 
 import process from 'node:process'
 
+import { appendFileSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
+
 import { generateText } from '@xsai/generate-text'
 
 export interface LLMConfig {
@@ -109,6 +112,8 @@ export class LLMAgent {
         }),
       } as Parameters<typeof generateText>[0])
 
+      this.logUsage(response.usage as TokenUsage | undefined)
+
       return {
         text: response.text ?? '',
         reasoning: (response as any).reasoningText,
@@ -121,4 +126,32 @@ export class LLMAgent {
       dispose()
     }
   }
+
+  /**
+   * Appends one line with the token count of a call to the file that
+   * LLM_USAGE_LOG names. Without that variable nothing is written.
+   */
+  private logUsage(usage: TokenUsage | undefined) {
+    const file = process.env.LLM_USAGE_LOG?.trim()
+    if (!file || !usage)
+      return
+
+    try {
+      mkdirSync(dirname(file), { recursive: true })
+      appendFileSync(file, `${JSON.stringify({
+        at: new Date().toISOString(),
+        model: this.config.model,
+        inputTokens: usage.inputTokens ?? 0,
+        outputTokens: usage.outputTokens ?? 0,
+        totalTokens: usage.totalTokens ?? 0,
+      })}\n`)
+    }
+    catch {}
+  }
+}
+
+interface TokenUsage {
+  inputTokens?: number
+  outputTokens?: number
+  totalTokens?: number
 }
