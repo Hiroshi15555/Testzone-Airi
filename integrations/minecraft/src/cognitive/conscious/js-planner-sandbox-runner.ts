@@ -72,7 +72,6 @@ export async function executeSandboxWorker(
         `--allow-fs-read=${PNPM_MODULE_STORE_PATH}`,
         '--disable-proto=throw',
         '--frozen-intrinsics',
-        '--experimental-transform-types',
         '--no-warnings',
       ],
       serialization: 'advanced',
