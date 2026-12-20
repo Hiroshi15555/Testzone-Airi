@@ -7,6 +7,36 @@ import { McpReplServer } from '../debug/mcp-repl-server'
 import { ChatMessageHandler } from '../libs/mineflayer'
 import { createAgentContainer } from './container'
 
+/** Minecraft shows chat lines up to 256 characters. */
+const MINECRAFT_CHAT_LIMIT = 240
+
+/**
+ * Posts an AIRI reply into the world chat.
+ *
+ * Newlines become spaces and a long reply is cut at a word boundary, because a
+ * Minecraft chat line holds 256 characters.
+ */
+async function sendToMinecraftChat(bot: { bot: { chat: (message: string) => void } }, content: string) {
+  const text = content.replace(/\s+/g, ' ').trim()
+  const parts: string[] = []
+  let rest = text
+
+  while (rest.length > MINECRAFT_CHAT_LIMIT) {
+    let cut = rest.lastIndexOf(' ', MINECRAFT_CHAT_LIMIT)
+    if (cut < 60)
+      cut = MINECRAFT_CHAT_LIMIT
+    parts.push(rest.slice(0, cut).trim())
+    rest = rest.slice(cut).trim()
+  }
+  if (rest)
+    parts.push(rest)
+
+  for (const part of parts) {
+    bot.bot.chat(part)
+    await new Promise(resolve => setTimeout(resolve, 400))
+  }
+}
+
 export function CognitiveEngine(options: CognitiveEngineOptions): MineflayerPlugin {
   let container: ReturnType<typeof createAgentContainer>
   let spawnHandler: (() => void) | null = null
@@ -18,14 +48,13 @@ export function CognitiveEngine(options: CognitiveEngineOptions): MineflayerPlug
       // Create container and get required services
       container = createAgentContainer(options.airiClient)
 
-      const { perceptionPipeline, brain, reflexManager, taskExecutor, airiBridge, minecraftContextService, eventBus, logger } = await container.resolve(
+      const { perceptionPipeline, brain, reflexManager, taskExecutor, airiBridge, minecraftContextService, logger } = await container.resolve(
         'perceptionPipeline',
         'brain',
         'reflexManager',
         'taskExecutor',
         'airiBridge',
         'minecraftContextService',
-        'eventBus',
         'logger',
       )
       const debugService = DebugService.getInstance()
@@ -114,27 +143,33 @@ export function CognitiveEngine(options: CognitiveEngineOptions): MineflayerPlug
             return
           }
 
-          // Bridge chat directly into EventBus as a signal so Reflex can react to it.
-          eventBus.emit({
-            type: 'signal:chat_message',
-            payload: Object.freeze({
-              type: 'chat_message',
-              description: `Chat from ${username}: "${message}"`,
-              sourceId: username,
-              confidence: 1.0,
-              timestamp: Date.now(),
-              metadata: {
-                username,
-                message,
-              },
-            }),
-            source: {
-              component: 'perception',
-              id: 'chat',
+          // Player chat is answered by AIRI herself. The line goes to the AIRI chat
+          // as a message in a session bound to this player, and her reply comes back
+          // as output:gen-ai:chat:message. The cognitive brain stays for actions.
+          const payload = {
+            text: message,
+            textRaw: message,
+            overrides: {
+              messagePrefix: `(From Minecraft player ${username} in the shared world): `,
+              binding: `minecraft:player:${username}`,
             },
-          })
+            // A marker for the answer, like the discord context of the Discord bot.
+            minecraft: { username },
+          }
+          options.airiClient.send({ type: 'input:text', data: payload })
+        })
 
-          // Chat is handled via signal:chat_message only; no extra perception emission needed.
+        // AIRI answers the player chat. Her message is posted into the world chat.
+        options.airiClient.onEvent('output:gen-ai:chat:message', (event) => {
+          const data = event.data as {
+            'message'?: { content?: string }
+            'gen-ai:chat'?: { input?: { data?: { minecraft?: { username?: string } } } }
+          }
+          const content = data.message?.content?.trim()
+          if (!content || !data['gen-ai:chat']?.input?.data?.minecraft)
+            return
+
+          void sendToMinecraftChat(bot, content)
         })
       }
 
