@@ -1,5 +1,7 @@
 import process, { exit } from 'node:process'
 
+import { constants, setPriority } from 'node:os'
+
 import MineflayerArmorManager from 'mineflayer-armor-manager'
 
 import { Client } from '@proj-airi/server-sdk'
@@ -22,6 +24,12 @@ import { initLogger, useLogger } from './utils/logger'
 // ...
 
 async function main() {
+  // The bot shares the PC with the game. A lower CPU priority keeps Minecraft smooth.
+  try {
+    setPriority(process.pid, constants.priority.PRIORITY_BELOW_NORMAL)
+  }
+  catch {}
+
   initLogger() // todo: save logs to file
   initEnv()
   const logger = useLogger()

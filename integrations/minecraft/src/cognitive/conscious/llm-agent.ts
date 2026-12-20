@@ -1,5 +1,7 @@
 import type { Message } from '@xsai/shared-chat'
 
+import process from 'node:process'
+
 import { generateText } from '@xsai/generate-text'
 
 export interface LLMConfig {
@@ -84,6 +86,12 @@ export class LLMAgent {
       : undefined
 
     try {
+      // Thinking mode costs several seconds and many tokens per decision. The env
+      // switch LLM_THINKING_MODE chooses between enabled and disabled.
+      const deepSeekThinking = this.config.baseURL.toLowerCase().includes('deepseek')
+        ? process.env.LLM_THINKING_MODE?.trim()
+        : undefined
+
       const response = await generateText({
         baseURL: this.config.baseURL,
         apiKey: this.config.apiKey,
@@ -91,6 +99,9 @@ export class LLMAgent {
         messages: options.messages,
         headers: { 'Accept-Encoding': 'identity' },
         abortSignal: controller.signal,
+        ...(deepSeekThinking === 'enabled' || deepSeekThinking === 'disabled'
+          ? { thinking: { type: deepSeekThinking } }
+          : {}),
         ...(options.responseFormat && { responseFormat: options.responseFormat }),
         ...(shouldSendReasoning && {
           // Enable reasoning with configurable effort (default: low)
